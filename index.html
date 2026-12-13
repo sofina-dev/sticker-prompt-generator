@@ -1,827 +1,13 @@
 <!DOCTYPE html>
-<html lang="th"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
-        window.__firebase_config = firebaseConfig;
-        window.__initial_auth_token = initialAuthToken;
-        window.__app_id = appId;
-            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMTE5NDUzMTA2NTM0NTUzMzg0MiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzMwZGYyNjMyODM2YTVlODZfaW5kZXguaHRtbC00NTEifSwiZXhwIjoxNzk3MTU1NDIxLCJpYXQiOjE3OTcxNTE4MjEsImFsZyI6IlJTMjU2In0.KkmZWFzoCMbrC8CAY317EiFCj91bzl4Io2jJuI2W_PFN_5M1df0tAdRgZCrHKz2nk0LCvLCbpn8zdYCQ9WAFEs9q22nx_tvt-sXW-RyGBK8-avO-kVO5BiTnQVXh2a2nR0FoVgbPHQbadkkEHaN53lWKLxdwAgrygQMKqoP3StEkE8lnhplRUhETCfd9Pr7AVy7lQqkPMr3wd1Fw5v6XMifVuGXaJNw8C0qocZJMj6zINu5VjX1FUzZip9wOrvrDRJf_AK-wPz3qsTNCw3owutCKH0WaCPBPb-zpcOAIWjIVhguZHLGO5k57hOmWOJMy9pVrfkenPXnRUnW99ZDJYw","c_30df2632836a5e86_index.html-451")</script><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">(function() {
-  // Ensure this script is executed only once
-  if (window.firebaseAuthBridgeScriptLoaded) {
-    return;
-  }
-  window.firebaseAuthBridgeScriptLoaded = true;
-
-  let nextTokenPromiseId = 0;
-
-  // Stores { resolve, reject } for ongoing token requests
-  const pendingTokenPromises = {};
-
-  // Listen for messages from the Host Application
-  window.addEventListener('message', function(event) {
-
-    const messageData = event.data;
-
-  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
-      const { success, token, error, promiseId } = messageData ?? {};
-      if (pendingTokenPromises[promiseId]) {
-        if (success) {
-          pendingTokenPromises[promiseId].resolve(token);
-        } else {
-          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
-        }
-        delete pendingTokenPromises[promiseId];
-      }
-    }
-  });
-
-  // Expose a function for the Generated App to request a new Firebase token
-  window.requestNewFirebaseToken = function() {
-    const currentPromiseId = nextTokenPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingTokenPromises[currentPromiseId] = { resolve, reject };
-    });
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({
-        type: 'REQUEST_NEW_FIREBASE_TOKEN',
-        promiseId: currentPromiseId
-      }, '*');
-    } else {
-      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
-      delete pendingTokenPromises[currentPromiseId];
-    }
-    return promise;
-  };
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LINE Sticker Prompt Studio — เครื่องมือสร้าง Master Prompt สติ๊กเกอร์ LINE</title>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LINE Sticker Prompt Studio Pro — เครื่องมือสร้าง Master Prompt สติ๊กเกอร์ LINE + AI</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Thai:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -843,7 +29,6 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     };
   </script>
   <style>
-    /* Custom scrollbar for clean studio feel */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
@@ -863,14 +48,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       border-color: #06C755;
       background-color: #e6f9ee;
       color: #064e24;
-      box-shadow: 0 1px 3px rgba(6, 199, 85, 0.15);
+      box-shadow: 0 1px 3px rgba(6, 199, 85, 0.16);
     }
     .radio-card:checked + div .indicator-dot {
       border-color: #06C755;
       background-color: #06C755;
     }
+    .culture-card:checked + div {
+      border-color: #059669;
+      background-color: #ecfdf5;
+      color: #064e3b;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.14);
+    }
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:"Noto Sans Thai", "Inter", sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.right-5{right:1.25rem}.top-0{top:0px}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.max-h-\[90vh\]{max-height:90vh}.w-10{width:2.5rem}.w-2\.5{width:0.625rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-full{width:100%}.max-w-7xl{max-width:80rem}.max-w-xl{max-width:36rem}.shrink-0{flex-shrink:0}.translate-y-20{--tw-translate-y:5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.resize-y{resize:vertical}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-6{gap:1.5rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-line-border{--tw-border-opacity:1;border-color:rgb(179 236 203 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/60{background-color:rgb(236 253 245 / 0.6)}.bg-line{--tw-bg-opacity:1;background-color:rgb(6 199 85 / var(--tw-bg-opacity, 1))}.bg-line-light{--tw-bg-opacity:1;background-color:rgb(230 249 238 / var(--tw-bg-opacity, 1))}.bg-purple-50{--tw-bg-opacity:1;background-color:rgb(250 245 255 / var(--tw-bg-opacity, 1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/60{background-color:rgb(2 6 23 / 0.6)}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.p-1\.5{padding:0.375rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-3{padding-bottom:0.75rem}.pt-1{padding-top:0.25rem}.text-left{text-align:left}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace}.font-sans{font-family:"Noto Sans Thai", "Inter", sans-serif}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-line{--tw-text-opacity:1;color:rgb(6 199 85 / var(--tw-text-opacity, 1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206 / var(--tw-text-opacity, 1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-line\/20{--tw-shadow-color:rgb(6 199 85 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-line\/25{--tw-shadow-color:rgb(6 199 85 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-line-light *::selection{--tw-bg-opacity:1;background-color:rgb(230 249 238 / var(--tw-bg-opacity, 1))}.selection\:text-emerald-900 *::selection{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.selection\:bg-line-light::selection{--tw-bg-opacity:1;background-color:rgb(230 249 238 / var(--tw-bg-opacity, 1))}.selection\:text-emerald-900::selection{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.hover\:border-line:hover{--tw-border-opacity:1;border-color:rgb(6 199 85 / var(--tw-border-opacity, 1))}.hover\:bg-line-dark:hover{--tw-bg-opacity:1;background-color:rgb(5 176 75 / var(--tw-bg-opacity, 1))}.hover\:bg-line-light:hover{--tw-bg-opacity:1;background-color:rgb(230 249 238 / var(--tw-bg-opacity, 1))}.hover\:bg-line-light\/40:hover{background-color:rgb(230 249 238 / 0.4)}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:text-emerald-800:hover{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:border-line:focus{--tw-border-opacity:1;border-color:rgb(6 199 85 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-line:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(6 199 85 / var(--tw-ring-opacity, 1))}.focus\:ring-line\/20:focus{--tw-ring-color:rgb(6 199 85 / 0.2)}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:text-line{--tw-text-opacity:1;color:rgb(6 199 85 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:inline-flex{display:inline-flex}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 1024px){.lg\:sticky{position:sticky}.lg\:top-20{top:5rem}.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style></head>
+</head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-line-light selection:text-emerald-900">
 
   <!-- Top Navigation Header -->
@@ -878,36 +69,33 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-2xl bg-line flex items-center justify-center text-white shadow-md shadow-line/20 shrink-0">
-          <!-- LINE Sticker Icon SVG -->
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
           </svg>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">LINE Sticker Prompt Studio</h1>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">LINE Sticker Prompt Studio Pro</h1>
             <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-line-light text-emerald-800 border border-line-border">
-              Master v2.0
+              Pro + AI Writer
             </span>
           </div>
-          <p class="text-xs text-slate-500">จิ้มเลือกสเปก สร้าง Master Prompt มาตรฐาน LINE Creators Market พร้อมใช้งานทันที</p>
+          <p class="text-xs text-slate-500">เลือกเพศ/วัฒนธรรมมุสลิม-ทั่วไป ให้ AI คิดคำ 40 คำอัตโนมัติ และสร้าง Master Prompt มาตรฐาน LINE</p>
         </div>
       </div>
 
       <!-- Top Action Buttons -->
       <div class="flex items-center gap-2">
-        <button type="button" onclick="toggleHostingModal(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
-          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
-          </svg>
-          <span>วิธีแขวนเว็บฟรี</span>
+        <button type="button" onclick="toggleApiModal(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer">
+          <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span>ตั้งค่า AI API</span>
         </button>
 
-        <button type="button" onclick="downloadSelfHTML()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition cursor-pointer">
+        <button type="button" onclick="downloadSelfHTML()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition cursor-pointer" title="ดาวน์โหลดไฟล์ index.html เพื่ออัปโหลดทับบน GitHub (ไม่ติด API Key ส่วนตัว)">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
-          <span>โหลดไฟล์ .html</span>
+          <span>โหลด index.html</span>
         </button>
       </div>
     </div>
@@ -915,127 +103,246 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
   <!-- Main Content -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    
-    <!-- Quick Preset Templates Bar -->
+
+    <!-- Quick Preset Templates Bar (5 Presets) -->
     <section class="mb-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2">
           <span class="text-base">⚡</span>
-          <h2 class="text-sm font-bold text-slate-800">เทมเพลตสำเร็จรูป (กดปุ๊บ เติมสเปกให้ปั๊บ)</h2>
+          <h2 class="text-sm font-bold text-slate-800">เทมเพลตสำเร็จรูป 5 สไตล์ (กดปุ๊บ เติมสเปกและคำพูดครบ 42 ไฟล์ทันที)</h2>
         </div>
         <button type="button" onclick="resetForm()" class="text-xs text-slate-500 hover:text-rose-600 font-medium underline cursor-pointer">
-          ล้างค่ากลับเป็นเริ่มต้น
+          รีเซ็ตค่าเริ่มต้น
         </button>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-        <button type="button" onclick="applyPreset('hijab')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-line hover:bg-line-light/40 transition group cursor-pointer">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <button type="button" onclick="applyPreset('hijab_female')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-line hover:bg-line-light/40 transition group cursor-pointer">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-emerald-700 bg-line-light px-2 py-0.5 rounded-md">แนะนำ #1</span>
-            <span class="text-xs text-slate-400 group-hover:text-line">คลิกใช้ →</span>
+            <span class="text-[11px] font-bold text-emerald-700 bg-line-light px-2 py-0.5 rounded-md">หญิง • มุสลิม</span>
+            <span class="text-xs text-slate-400 group-hover:text-line">ใช้ →</span>
           </div>
           <div class="font-semibold text-sm text-slate-900">สาวน้อยฮิญาบสุดคิ้วท์</div>
-          <div class="text-xs text-slate-500 mt-0.5">2D Anime-Chibi • ลายมือมินิมอล • สลับชุด</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">2D Anime-Chibi • สลับชุดฮิญาบ</div>
         </button>
 
-        <button type="button" onclick="applyPreset('chubby')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-line hover:bg-line-light/40 transition group cursor-pointer">
+        <button type="button" onclick="applyPreset('muslim_male')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-line hover:bg-line-light/40 transition group cursor-pointer">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">สายฮา/ขายดี</span>
-            <span class="text-xs text-slate-400 group-hover:text-line">คลิกใช้ →</span>
+            <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">ชาย • มุสลิม</span>
+            <span class="text-xs text-slate-400 group-hover:text-line">ใช้ →</span>
           </div>
-          <div class="font-semibold text-sm text-slate-900">เด็กอ้วนตัวตึง สายกิน &amp; อู้งาน</div>
-          <div class="text-xs text-slate-500 mt-0.5">3D Pixar-Style • ฟอนต์ไม่มีหัวตัวหนา</div>
+          <div class="font-semibold text-sm text-slate-900">หนุ่มมุสลิมสุดคิ้วท์</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">หมวกกะปิเยาะห์ • สลาม & ขอบคุณ</div>
         </button>
 
-        <button type="button" onclick="applyPreset('textonly')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-line hover:bg-line-light/40 transition group cursor-pointer">
+        <button type="button" onclick="applyPreset('office_female')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-line hover:bg-line-light/40 transition group cursor-pointer">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">สายคำโต</span>
-            <span class="text-xs text-slate-400 group-hover:text-line">คลิกใช้ →</span>
+            <span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md">หญิง • ทั่วไป</span>
+            <span class="text-xs text-slate-400 group-hover:text-line">ใช้ →</span>
           </div>
-          <div class="font-semibold text-sm text-slate-900">คำโตล้วน ไม่มีตัวละคร</div>
-          <div class="text-xs text-slate-500 mt-0.5">3D Candy/Mochi • อ่านชัดเต็มตา</div>
+          <div class="font-semibold text-sm text-slate-900">สาวออฟฟิศสายลางาน</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">สุภาพปนฮา • ลงท้ายค่ะ/นะคะ</div>
         </button>
 
-        <button type="button" onclick="applyPreset('customname')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-line hover:bg-line-light/40 transition group cursor-pointer">
+        <button type="button" onclick="applyPreset('chubby_male')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-line hover:bg-line-light/40 transition group cursor-pointer">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md">สติ๊กเกอร์เติมคำ</span>
-            <span class="text-xs text-slate-400 group-hover:text-line">คลิกใช้ →</span>
+            <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">ชาย • ทั่วไป</span>
+            <span class="text-xs text-slate-400 group-hover:text-line">ใช้ →</span>
           </div>
-          <div class="font-semibold text-sm text-slate-900">สติ๊กเกอร์เติมคำ (Custom Name)</div>
-          <div class="text-xs text-slate-500 mt-0.5">เว้นช่องพิมพ์ชื่อ • น้องแมวส้มอ้วน</div>
+          <div class="font-semibold text-sm text-slate-900">เด็กอ้วนตัวตึง สายกิน</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">3D Pixar • สายกิน & อู้งาน</div>
+        </button>
+
+        <button type="button" onclick="applyPreset('candy_text')" class="text-left p-3 rounded-xl border border-slate-200 hover:border-line hover:bg-line-light/40 transition group cursor-pointer">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">คำโตล้วน</span>
+            <span class="text-xs text-slate-400 group-hover:text-line">ใช้ →</span>
+          </div>
+          <div class="font-semibold text-sm text-slate-900">3D Candy Mochi พาสเทล</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">ไม่มีตัวละคร • คำโตอ่านชัด</div>
         </button>
       </div>
     </section>
 
     <!-- Two-Column Split Builder -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      
+
       <!-- LEFT COLUMN: Interactive Form Builder (7 cols) -->
       <div class="lg:col-span-7 space-y-5">
 
-        <!-- CARD 1: ประเภทสติ๊กเกอร์ จำนวน และตลาดเป้าหมาย -->
+        <!-- CARD 1: เพศตัวละคร และโหมดวัฒนธรรม (มุสลิม vs ทั่วไป) -->
         <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
             <span class="w-7 h-7 rounded-lg bg-line-light text-emerald-700 font-bold text-sm flex items-center justify-center">1</span>
-            <h2 class="text-base font-bold text-slate-900">ประเภทสติ๊กเกอร์ จำนวนรูป และตลาดเป้าหมาย</h2>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">เลือกเพศตัวละคร & โหมดวัฒนธรรม (มุสลิม / ทั่วไป)</h2>
+              <p class="text-xs text-slate-500">ระบบจะปรับคำลงท้าย การแต่งกาย กฎ Guideline 3.12 และชุดคำพูดให้อัตโนมัติ</p>
+            </div>
           </div>
 
           <div class="space-y-4">
-            <!-- Sticker Type -->
+            <!-- Gender Selector -->
             <div>
-              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">ประเภทสติ๊กเกอร์ (Sticker Type)</label>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">เพศตัวละครหลัก (Gender)</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <label class="cursor-pointer">
-                  <input type="radio" name="stickerType" value="สติ๊กเกอร์ภาพนิ่งทั่วไป (Static Stickers)" class="sr-only radio-card" checked="" onchange="updatePrompt()">
+                  <input type="radio" name="gender" value="female" class="sr-only radio-card" checked onchange="handleGenderCultureChange()" />
                   <div class="p-3 rounded-xl border border-slate-200 transition flex items-start gap-2.5">
                     <span class="indicator-dot w-4 h-4 mt-0.5 rounded-full border-2 border-slate-300 shrink-0"></span>
                     <div>
-                      <div class="text-sm font-semibold">ภาพนิ่งทั่วไป (Static)</div>
-                      <div class="text-xs text-slate-500">มาตรฐานขายดีที่สุด 370×320 px</div>
+                      <div class="text-sm font-bold">👩 ผู้หญิง (Female)</div>
+                      <div class="text-[11px] text-slate-500">ลงท้าย ค่ะ / นะคะ</div>
                     </div>
                   </div>
                 </label>
 
                 <label class="cursor-pointer">
-                  <input type="radio" name="stickerType" value="สติ๊กเกอร์เติมคำ (Custom Stickers — เว้นช่องว่างสำหรับให้ผู้ซื้อพิมพ์ชื่อ/ข้อความสั้นๆ ลงไปได้)" class="sr-only radio-card" onchange="updatePrompt()">
+                  <input type="radio" name="gender" value="male" class="sr-only radio-card" onchange="handleGenderCultureChange()" />
                   <div class="p-3 rounded-xl border border-slate-200 transition flex items-start gap-2.5">
                     <span class="indicator-dot w-4 h-4 mt-0.5 rounded-full border-2 border-slate-300 shrink-0"></span>
                     <div>
-                      <div class="text-sm font-semibold">สติ๊กเกอร์เติมคำ (Custom)</div>
-                      <div class="text-xs text-slate-500">เว้นช่องพิมพ์ชื่อเฉพาะบุคคล</div>
+                      <div class="text-sm font-bold">👦 ผู้ชาย (Male)</div>
+                      <div class="text-[11px] text-slate-500">ลงท้าย ครับ / นะครับ</div>
                     </div>
                   </div>
                 </label>
 
                 <label class="cursor-pointer">
-                  <input type="radio" name="stickerType" value="สติ๊กเกอร์ข้อความ (Message Stickers — ออกแบบป้าย/พื้นที่ข้อความขนาดใหญ่สำหรับคำพูดยาว)" class="sr-only radio-card" onchange="updatePrompt()">
+                  <input type="radio" name="gender" value="neutral" class="sr-only radio-card" onchange="handleGenderCultureChange()" />
                   <div class="p-3 rounded-xl border border-slate-200 transition flex items-start gap-2.5">
                     <span class="indicator-dot w-4 h-4 mt-0.5 rounded-full border-2 border-slate-300 shrink-0"></span>
                     <div>
-                      <div class="text-sm font-semibold">สติ๊กเกอร์ข้อความ (Message)</div>
-                      <div class="text-xs text-slate-500">แก้ข้อความยาวๆ ได้ตามใจผู้ซื้อ</div>
-                    </div>
-                  </div>
-                </label>
-
-                <label class="cursor-pointer">
-                  <input type="radio" name="stickerType" value="สติ๊กเกอร์บิ๊ก (Big Stickers — ขยายขนาดเต็มจอพิเศษ อ่านชัดสะใจ)" class="sr-only radio-card" onchange="updatePrompt()">
-                  <div class="p-3 rounded-xl border border-slate-200 transition flex items-start gap-2.5">
-                    <span class="indicator-dot w-4 h-4 mt-0.5 rounded-full border-2 border-slate-300 shrink-0"></span>
-                    <div>
-                      <div class="text-sm font-semibold">สติ๊กเกอร์บิ๊ก (Big Stickers)</div>
-                      <div class="text-xs text-slate-500">ขนาดใหญ่เต็มจอแชท 396×660 px</div>
+                      <div class="text-sm font-bold">🐾 ไม่ระบุเพศ / คำล้วน</div>
+                      <div class="text-[11px] text-slate-500">สัตว์ / มาสคอต / คำโต</div>
                     </div>
                   </div>
                 </label>
               </div>
             </div>
 
-            <!-- Count, Market, Tone -->
+            <!-- Culture Mode Selector -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">โหมดวัฒนธรรมและการแต่งกาย (Culture Mode)</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                  <input type="radio" name="cultureMode" value="muslim" class="sr-only culture-card" checked onchange="handleGenderCultureChange()" />
+                  <div class="p-3.5 rounded-xl border-2 border-slate-200 transition">
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm font-bold text-emerald-900">🌙 โหมดมุสลิม (Muslim)</span>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Safe 3.12</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">แต่งกายสุภาพมิดชิด (ฮิญาบ/กะปิเยาะห์) ใช้คำสลาม/อวยพรในชีวิตประจำวัน และเลี่ยงสัญลักษณ์ศาสนาที่สุ่มเสี่ยงโดนตีกลับ</p>
+                  </div>
+                </label>
+
+                <label class="cursor-pointer">
+                  <input type="radio" name="cultureMode" value="general" class="sr-only culture-card" onchange="handleGenderCultureChange()" />
+                  <div class="p-3.5 rounded-xl border-2 border-slate-200 transition">
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm font-bold text-slate-900">✨ โหมดทั่วไป (General)</span>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">อิสระทุกธีม</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">แต่งกายและธีมอิสระตามโจทย์ เช่น ชุดทำงาน ชุดลำลอง แฟนตาซี คำฮิตติดกระแส ส่งได้ทุกกลุ่มเป้าหมาย</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 2: กล่องเครื่องมือ AI ช่วยคิดคำ 40 คำ + ท่าทางอัตโนมัติ -->
+        <section class="bg-gradient-to-br from-emerald-50 via-teal-50/70 to-white rounded-2xl border-2 border-emerald-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">✨</span>
+              <div>
+                <h2 class="text-base font-bold text-emerald-950">ให้ AI ช่วยคิดคำ 40 คำ + ท่าทางให้อัตโนมัติ</h2>
+                <p class="text-xs text-emerald-800/80">พิมพ์แค่ไอเดียสั้นๆ AI จะแบ่ง 3 หมวดคำ + คิด Title/Description ≤160 ตัวอักษรให้ทันที</p>
+              </div>
+            </div>
+            <button type="button" onclick="toggleApiModal(true)" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline cursor-pointer">
+              ตั้งค่า API Key (Gemini / Kie.ai / OpenAI)
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="aiTopicInput" class="block text-xs font-bold text-emerald-950 mb-1">โจทย์หรือธีมที่อยากให้ AI คิดคำ (เช่น แม่ค้าออนไลน์ตอบแชท, สายอู้งานขี้เกียจ, ทักทายผู้ใหญ่):</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="aiTopicInput" value="สาวน้อยมุสลิมน่ารัก ใช้ตอบแชทประจำวัน ทักทาย ขอบคุณ อ้อนๆ กวนเบาๆ" class="flex-1 rounded-xl border border-emerald-300 bg-white px-3.5 py-2.5 text-sm focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20" placeholder="พิมพ์ไอเดียสั้นๆ เช่น แม่ค้าออนไลน์ตอบแชทลูกค้า / พนักงานออฟฟิศสายลางาน..." />
+                <button type="button" id="btnGenerateAI" onclick="generateWordsWithAI()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+                  <span>✨ ให้ AI คิดคำเลย</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+              <span id="activeProviderLabel" class="text-emerald-800 font-medium">โหมดปัจจุบัน: ยังไม่ได้ใส่ API Key (กดตั้งค่า API หรือใช้ปุ่มคัดลอกด้านขวา)</span>
+              <button type="button" onclick="copyHelperPromptForExternalAI()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold transition cursor-pointer">
+                <span>📋 คัดลอกคำสั่งไปให้ ChatGPT / Gemini ช่วยคิดคำ</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 3: ประเภทสติ๊กเกอร์ จำนวน และตลาดเป้าหมาย -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+            <span class="w-7 h-7 rounded-lg bg-line-light text-emerald-700 font-bold text-sm flex items-center justify-center">2</span>
+            <h2 class="text-base font-bold text-slate-900">ประเภทสติ๊กเกอร์ จำนวนรูป และตลาดเป้าหมาย</h2>
+          </div>
+
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="stickerType" value="สติ๊กเกอร์ภาพนิ่งทั่วไป (Static Stickers)" class="sr-only radio-card" checked onchange="updatePrompt()" />
+                <div class="p-3 rounded-xl border border-slate-200 transition flex items-start gap-2.5">
+                  <span class="indicator-dot w-4 h-4 mt-0.5 rounded-full border-2 border-slate-300 shrink-0"></span>
+                  <div>
+                    <div class="text-sm font-semibold">ภาพนิ่งทั่วไป (Static)</div>
+                    <div class="text-xs text-slate-500">มาตรฐาน 370×320 px</div>
+                  </div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="stickerType" value="สติ๊กเกอร์เติมคำ (Custom Stickers — เว้นช่องว่างสำหรับให้ผู้ซื้อพิมพ์ชื่อ/ข้อความสั้นๆ ลงไปได้)" class="sr-only radio-card" onchange="updatePrompt()" />
+                <div class="p-3 rounded-xl border border-slate-200 transition flex items-start gap-2.5">
+                  <span class="indicator-dot w-4 h-4 mt-0.5 rounded-full border-2 border-slate-300 shrink-0"></span>
+                  <div>
+                    <div class="text-sm font-semibold">สติ๊กเกอร์เติมคำ (Custom)</div>
+                    <div class="text-xs text-slate-500">เว้นช่องพิมพ์ชื่อเฉพาะบุคคล</div>
+                  </div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="stickerType" value="สติ๊กเกอร์ข้อความ (Message Stickers — ออกแบบป้าย/พื้นที่ข้อความขนาดใหญ่สำหรับคำพูดยาว)" class="sr-only radio-card" onchange="updatePrompt()" />
+                <div class="p-3 rounded-xl border border-slate-200 transition flex items-start gap-2.5">
+                  <span class="indicator-dot w-4 h-4 mt-0.5 rounded-full border-2 border-slate-300 shrink-0"></span>
+                  <div>
+                    <div class="text-sm font-semibold">สติ๊กเกอร์ข้อความ (Message)</div>
+                    <div class="text-xs text-slate-500">แก้ข้อความยาวๆ ได้ตามใจผู้ซื้อ</div>
+                  </div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="stickerType" value="สติ๊กเกอร์บิ๊ก (Big Stickers — ขยายขนาดเต็มจอพิเศษ อ่านชัดสะใจ)" class="sr-only radio-card" onchange="updatePrompt()" />
+                <div class="p-3 rounded-xl border border-slate-200 transition flex items-start gap-2.5">
+                  <span class="indicator-dot w-4 h-4 mt-0.5 rounded-full border-2 border-slate-300 shrink-0"></span>
+                  <div>
+                    <div class="text-sm font-semibold">สติ๊กเกอร์บิ๊ก (Big Stickers)</div>
+                    <div class="text-xs text-slate-500">ขนาดใหญ่เต็มจอแชท 396×660 px</div>
+                  </div>
+                </div>
+              </label>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label for="stickerCount" class="block text-xs font-bold text-slate-700 mb-1.5">จำนวนสติ๊กเกอร์</label>
                 <select id="stickerCount" onchange="updatePrompt()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
-                  <option value="40" selected="">40 รูป (รวม 42 ไฟล์)</option>
+                  <option value="40" selected>40 รูป (รวม 42 ไฟล์)</option>
                   <option value="32">32 รูป (รวม 34 ไฟล์)</option>
                   <option value="24">24 รูป (รวม 26 ไฟล์)</option>
                   <option value="16">16 รูป (รวม 18 ไฟล์)</option>
@@ -1044,269 +351,175 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               </div>
 
               <div>
-                <label for="marketLang" class="block text-xs font-bold text-slate-700 mb-1.5">ตลาดเป้าหมาย &amp; ภาษา</label>
+                <label for="marketLang" class="block text-xs font-bold text-slate-700 mb-1.5">ตลาดเป้าหมาย & ภาษา</label>
                 <select id="marketLang" onchange="updatePrompt()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
-                  <option value="ภาษาไทยล้วน (ขายในไทย เน้นคำฮิต/คำที่ใช้จริงในแชทคนไทย)" selected="">ไทยล้วน (ขายในไทย)</option>
-                  <option value="ภาษาไทยปนคำทับศัพท์ภาษาอังกฤษยอดฮิต (Thai + English Slang เช่น OK, HBD, Fighting)">ไทย + อังกฤษสแลง</option>
-                  <option value="ภาษาอังกฤษล้วน (Global Worldwide — ใช้คำสากลเข้าใจง่ายขายทั่วโลก)">อังกฤษล้วน (Worldwide)</option>
-                  <option value="ภาษาญี่ปุ่น / เกาหลี / หลายภาษา (Multilingual International)">ญี่ปุ่น / เกาหลี / สากล</option>
+                  <option value="ภาษาไทยล้วน (ขายในไทย เน้นคำฮิต/คำที่ใช้จริงในแชทคนไทย)" selected>ไทยล้วน (TH)</option>
+                  <option value="ภาษาไทยปนคำทับศัพท์ภาษาอังกฤษยอดฮิต (TH/EN เช่น OK, HBD, Fighting)">ไทย + อังกฤษสแลง (TH/EN)</option>
+                  <option value="ภาษาอังกฤษล้วน (Worldwide EN — ใช้คำสากลเข้าใจง่ายขายทั่วโลก)">สากลทั่วโลก (Worldwide EN)</option>
                 </select>
               </div>
 
               <div>
                 <label for="politenessTone" class="block text-xs font-bold text-slate-700 mb-1.5">คำลงท้าย / อารมณ์ภาษา</label>
                 <select id="politenessTone" onchange="updatePrompt()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
-                  <option value="สุภาพน่ารัก ลงท้าย 'ค่ะ / นะคะ'" selected="">สุภาพหญิง (ค่ะ / นะคะ)</option>
+                  <option value="สุภาพน่ารัก ลงท้าย 'ค่ะ / นะคะ'" selected>สุภาพหญิง (ค่ะ / นะคะ)</option>
                   <option value="สุภาพน่ารัก ลงท้าย 'ครับ / นะครับ'">สุภาพชาย (ครับ / นะครับ)</option>
                   <option value="กลางๆ ไม่มีคำลงท้าย (ใช้ได้ทุกเพศทุกวัย)">กลางๆ ไม่มีคำลงท้าย</option>
                   <option value="กวนๆ เป็นกันเอง สนุกสนาน (ใช้คำฮิตวัยรุ่น/สายทำงาน)">กวนๆ เป็นกันเอง</option>
-                  <option value="สุภาพทางการ (เหมาะส่งหัวหน้า ลูกค้า ผู้ใหญ่)">สุภาพทางการ / ออฟฟิศ</option>
                 </select>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- CARD 2: ตัวละครหลัก และการจัดองค์ประกอบ -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
-            <span class="w-7 h-7 rounded-lg bg-line-light text-emerald-700 font-bold text-sm flex items-center justify-center">2</span>
-            <h2 class="text-base font-bold text-slate-900">ตัวละครหลัก และการจัดองค์ประกอบภาพ</h2>
-          </div>
-
-          <div class="space-y-4">
-            <!-- Character Mode -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <label class="cursor-pointer">
-                <input type="radio" name="hasCharacter" value="yes" class="sr-only radio-card" checked="" onchange="toggleCharacterFields(); updatePrompt()">
-                <div class="p-3 rounded-xl border border-slate-200 transition flex items-center gap-2.5">
-                  <span class="indicator-dot w-4 h-4 rounded-full border-2 border-slate-300 shrink-0"></span>
-                  <span class="text-sm font-semibold">มีตัวละครหลัก (Character + Text)</span>
-                </div>
-              </label>
-
-              <label class="cursor-pointer">
-                <input type="radio" name="hasCharacter" value="no" class="sr-only radio-card" onchange="toggleCharacterFields(); updatePrompt()">
-                <div class="p-3 rounded-xl border border-slate-200 transition flex items-center gap-2.5">
-                  <span class="indicator-dot w-4 h-4 rounded-full border-2 border-slate-300 shrink-0"></span>
-                  <span class="text-sm font-semibold">ไม่มีตัวละคร (เน้นข้อความล้วน 100%)</span>
-                </div>
-              </label>
-            </div>
-
-            <!-- Character Details Wrapper -->
-            <div id="characterFieldsWrapper" class="space-y-3.5 pt-1">
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
-                  <label for="characterDesc" class="text-xs font-bold text-slate-700">ธีมและตัวละครหลัก</label>
-                  <div class="flex flex-wrap gap-1">
-                    <button type="button" onclick="setQuickChar('สาวน้อยฮิญาบสุดคิ้วท์ วัยรุ่นสดใส')" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-line-light hover:text-emerald-800 text-slate-600 transition cursor-pointer">+ สาวน้อยฮิญาบ</button>
-                    <button type="button" onclick="setQuickChar('เด็กผู้ชายอ้วนจ้ำม่ำแก้มยุ้ย พุงป่อง ทรงตัวตึง')" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-line-light hover:text-emerald-800 text-slate-600 transition cursor-pointer">+ เด็กอ้วนตัวตึง</button>
-                    <button type="button" onclick="setQuickChar('พนักงานออฟฟิศหญิงจิบิ ใส่ชุดทำงานพร้อมป้ายพนักงาน')" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-line-light hover:text-emerald-800 text-slate-600 transition cursor-pointer">+ สาวออฟฟิศ</button>
-                    <button type="button" onclick="setQuickChar('น้องแมวส้มอ้วนกลม ขนฟูน่ารัก')" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-line-light hover:text-emerald-800 text-slate-600 transition cursor-pointer">+ น้องแมวส้ม</button>
-                  </div>
-                </div>
-                <input type="text" id="characterDesc" oninput="updatePrompt()" value="สาวน้อยฮิญาบสุดคิ้วท์ วัยรุ่นสดใส" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20" placeholder="เช่น สาวน้อยฮิญาบสุดคิ้วท์ / น้องหมาชิบะอ้วน...">
-              </div>
-
-              <div>
-                <label for="characterTraits" class="block text-xs font-bold text-slate-700 mb-1.5">ลักษณะเด่นและสีหน้า</label>
-                <input type="text" id="characterTraits" oninput="updatePrompt()" value="ตากลมโตมีประกายไฮไลต์ แก้มอมชมพูอ่อนๆ แสดงอารมณ์ได้หลากหลาย ทั้งยิ้มหวาน เขิน งอน กวนเบาๆ ซึ้ง" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
-              </div>
-
-              <div>
-                <label for="characterOutfit" class="block text-xs font-bold text-slate-700 mb-1.5">การแต่งกายและพร็อพ</label>
-                <input type="text" id="characterOutfit" oninput="updatePrompt()" value="ชุดสุภาพแขนยาวน่ารักและฮิญาบสีพาสเทล พร้อมพร็อพประกอบท่าทางน่ารักๆ" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
-                <label class="inline-flex items-center gap-2 mt-2 cursor-pointer">
-                  <input type="checkbox" id="varyOutfits" checked="" onchange="updatePrompt()" class="w-4 h-4 rounded text-line focus:ring-line border-slate-300">
-                  <span class="text-xs font-medium text-slate-700">สลับสีชุด สไตล์การแต่งตัว และพร็อพไม่ซ้ำกันในแต่ละรูป</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- Composition -->
-            <div>
-              <label for="composition" class="block text-xs font-bold text-slate-700 mb-1.5">การจัดสัดส่วนในเฟรม (Composition)</label>
-              <select id="composition" onchange="updatePrompt()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
-                <option value="จัดวางตัวละครระดับครึ่งตัว (Waist-up Composition) ซูมให้ใหญ่ชัดเต็มพื้นที่ ~95-98% ของเฟรมสติ๊กเกอร์" selected="">เต็มเฟรมครึ่งตัว (Waist-up ซูมใหญ่ชัด 95-98% ของเฟรม)</option>
-                <option value="จัดวางตัวละครเต็มตัว (Full-body Chibi Composition) สัดส่วนหัวโตตัวเล็กน่ารัก เห็นท่าทางทั้งตัวชัดเจน ~90-95% ของเฟรม">เต็มตัวจิบิ (Full-body Chibi เห็นแอคชั่นทั้งตัว)</option>
-                <option value="จัดวางแบบโคลสอัพเน้นใบหน้าใหญ่ (Big Face Close-up) แสดงสีหน้าอารมณ์ชัดเจนสะใจเต็มเฟรม">โคลสอัพเน้นหน้าใหญ่ (Big Face Close-up)</option>
-                <option value="เน้นข้อความคำโตขนาดใหญ่ 75-80% ของเฟรม และวางตัวละครจิ๋วน่ารักไว้มุมขวาล่าง">คำโตเด่น 80% + ตัวละครจิ๋วมุมขวาล่าง</option>
-                <option value="จัดวางตัวอักษรศิลปะขนาดใหญ่เต็มเฟรม ~95% สมดุลสวยงามอ่านง่าย">ข้อความล้วนเต็มเฟรม ~95% (สำหรับสติ๊กเกอร์คำโต)</option>
-              </select>
-            </div>
-          </div>
-        </section>
-
-        <!-- CARD 3: สไตล์ภาพ ลายเส้น และโทนสี -->
+        <!-- CARD 4: รายละเอียดตัวละคร สไตล์ลายเส้น และฟอนต์ -->
         <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
             <span class="w-7 h-7 rounded-lg bg-line-light text-emerald-700 font-bold text-sm flex items-center justify-center">3</span>
-            <h2 class="text-base font-bold text-slate-900">สไตล์ภาพ ลายเส้น และโทนสี</h2>
+            <h2 class="text-base font-bold text-slate-900">รายละเอียดตัวละคร สไตล์ลายเส้น และฟอนต์</h2>
           </div>
 
           <div class="space-y-4">
-            <div>
-              <label for="artStyle" class="block text-xs font-bold text-slate-700 mb-1.5">สไตล์ภาพและลายเส้น</label>
-              <select id="artStyle" onchange="updatePrompt()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
-                <option value="2D Clean Anime-Chibi Digital Art ลายเส้นสีดำ/น้ำตาลเข้มคมชัดขนาดกำลังดี ลงสีเรียบสะอาดตาแบบ Soft Cel-shading มีมิติแสงเงานุ่มนวล" selected="">2D Clean Anime-Chibi (เส้นคม Soft Cel-shading มาตรฐานยอดนิยม)</option>
-                <option value="3D Pixar-Style Cute Chibi Rendering แสงเงาสวยงามมีมิติ ผิวสัมผัสละมุนตา น่ารักสมจริง">3D Pixar-Style Cute (3D น่ารักมีมิติแสงเงา)</option>
-                <option value="Kawaii Pastel Flat Vector ลายเส้นเวกเตอร์ขอบคมสะอาดตา สีสันน่ารักมินิมอล">Kawaii Pastel Vector (เวกเตอร์แบนขอบคมสีพาสเทล)</option>
-                <option value="Hand-drawn Watercolor &amp; Soft Crayon Texture ลายเส้นดินสอสีอบอุ่น ลงสีน้ำละมุนมือวาด">Hand-drawn Watercolor / Crayon (สีน้ำ / สีเทียนอบอุ่น)</option>
-                <option value="3D Glossy Candy &amp; Mochi Bubble Typography ตัวอักษรนูนเงานุ่มเด้งคล้ายเยลลี่/โมจิ มีมิติแสงสะท้อนสวยงาม">3D Glossy Candy / Mochi Typography (ตัวอักษร 3D นูนเงา)</option>
-              </select>
+            <div id="characterFieldsWrapper" class="space-y-3">
+              <div>
+                <label for="characterDesc" class="block text-xs font-bold text-slate-700 mb-1">ธีมและตัวละครหลัก</label>
+                <input type="text" id="characterDesc" oninput="updatePrompt()" value="สาวน้อยฮิญาบสุดคิ้วท์ วัยรุ่นสดใส" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20" />
+              </div>
+
+              <div>
+                <label for="characterTraits" class="block text-xs font-bold text-slate-700 mb-1">ลักษณะเด่นและสีหน้า</label>
+                <input type="text" id="characterTraits" oninput="updatePrompt()" value="ตากลมโตมีประกายไฮไลต์ แก้มอมชมพูอ่อนๆ แสดงอารมณ์ได้หลากหลาย ทั้งยิ้มหวาน เขิน งอน กวนเบาๆ ซึ้ง" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20" />
+              </div>
+
+              <div>
+                <label for="characterOutfit" class="block text-xs font-bold text-slate-700 mb-1">การแต่งกายและพร็อพ</label>
+                <input type="text" id="characterOutfit" oninput="updatePrompt()" value="ชุดสุภาพแขนยาวมิดชิดและผ้าคลุมฮิญาบสีพาสเทล พร้อมพร็อพน่ารักๆ (สลับสีชุดและสไตล์ไม่ซ้ำกันในแต่ละรูป)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20" />
+              </div>
             </div>
 
-            <div>
-              <label for="colorPalette" class="block text-xs font-bold text-slate-700 mb-1.5">โทนสีหลัก</label>
-              <select id="colorPalette" onchange="updatePrompt()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
-                <option value="โทนพาสเทลละมุนตาและเอิร์ธโทนสุภาพ ขับผิวและตัวละครให้เด่นชัด" selected="">โทนพาสเทลละมุนตา &amp; เอิร์ธโทนสุภาพ</option>
-                <option value="โทนสีสดใสตัดกันชัดเจน (Vibrant &amp; High Contrast) ดึงดูดสายตาในหน้าแชท">สีสดใสตัดกันชัด (Vibrant Pop)</option>
-                <option value="โทนมินิมอลคุมโทน (ขาว ครีม น้ำตาล ดำ) เรียบหรูดูแพง">มินิมอลคุมโทน (ขาว-ครีม-น้ำตาล-ดำ)</option>
-                <option value="โทนสีสันหลากหลายสลับสีสดใสไม่ซ้ำกันในแต่ละรูป (Colorful Variety)">หลากสีสันไม่ซ้ำกันในแต่ละรูป (Colorful)</option>
-              </select>
-            </div>
-
-            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
-              <div class="text-xs font-bold text-slate-700 mb-1">มาตรฐานพื้นหลังและขอบสติ๊กเกอร์ (บังคับเพื่อความคมชัด):</div>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="ruleWhiteOutline" checked="" onchange="updatePrompt()" class="w-4 h-4 rounded text-line focus:ring-line border-slate-300">
-                <span class="text-xs text-slate-700">พื้นหลังโปร่งใส 100% (RGBA) + มีขอบสติ๊กเกอร์สีขาว (White Sticker Outline) รอบตัวละครและตัวอักษร</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="ruleDarkMode" checked="" onchange="updatePrompt()" class="w-4 h-4 rounded text-line focus:ring-line border-slate-300">
-                <span class="text-xs text-slate-700">ออกแบบสีให้เห็นชัดทั้งบนพื้นหลังแชทสีสว่าง (Light Mode) และสีมืด (Dark Mode)</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="ruleTabNoText" checked="" onchange="updatePrompt()" class="w-4 h-4 rounded text-line focus:ring-line border-slate-300">
-                <span class="text-xs text-slate-700"><code>tab.png</code> (96×74 px) ห้ามมีตัวหนังสือ เน้นใบหน้าตัวละครยิ้มชัดแม้ขนาดเล็ก</span>
-              </label>
-            </div>
-          </div>
-        </section>
-
-        <!-- CARD 4: รูปแบบข้อความ ฟอนต์ และรายการคำพูด -->
-        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
-            <span class="w-7 h-7 rounded-lg bg-line-light text-emerald-700 font-bold text-sm flex items-center justify-center">4</span>
-            <h2 class="text-base font-bold text-slate-900">รูปแบบข้อความ ฟอนต์ และรายการคำพูด</h2>
-          </div>
-
-          <div class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="textMode" class="block text-xs font-bold text-slate-700 mb-1.5">รูปแบบการใส่ข้อความ</label>
-                <select id="textMode" onchange="updatePrompt()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
-                  <option value="mixed" selected="">มีข้อความส่วนใหญ่ + ท่าทางเพียวๆ ไม่มีข้อความ 2-4 รูป</option>
-                  <option value="all_text">มีข้อความประกอบครบทุกภาพ (100% Captioned)</option>
-                  <option value="no_text">ไม่มีข้อความเลย เน้นท่าทางและสีหน้าล้วน 100% (No Text)</option>
-                  <option value="custom_blank">สติ๊กเกอร์เติมคำ (เว้นช่องว่างสำหรับพิมพ์ชื่อ เช่น [ชื่อ] ขอบคุณค่ะ)</option>
+                <label for="artStyle" class="block text-xs font-bold text-slate-700 mb-1.5">สไตล์ภาพและลายเส้น</label>
+                <select id="artStyle" onchange="updatePrompt()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
+                  <option value="2D Clean Anime-Chibi Digital Art ลายเส้นสีดำ/น้ำตาลเข้มคมชัดขนาดกำลังดี ลงสีเรียบสะอาดตาแบบ Soft Cel-shading มีมิติแสงเงานุ่มนวล" selected>2D Clean Anime-Chibi (มาตรฐาน Master)</option>
+                  <option value="3D Pixar-Style Cute Chibi Rendering แสงเงาสวยงามมีมิติ ผิวสัมผัสละมุนตา น่ารักสมจริง">3D Pixar-Style Chibi (3D น่ารักมีมิติ)</option>
+                  <option value="Kawaii Pastel Flat Vector ลายเส้นเวกเตอร์ขอบคมสะอาดตา สีสันน่ารักมินิมอล">Kawaii Pastel Vector (เวกเตอร์พาสเทล)</option>
+                  <option value="3D Glossy Candy & Mochi Bubble Typography ตัวอักษรนูนเงานุ่มเด้งคล้ายเยลลี่/โมจิ สีพาสเทล มีมิติแสงสะท้อนสวยงาม (ไม่มีตัวละคร)">ตัวอักษร 3D Candy Mochi Glossy (คำโตล้วน)</option>
                 </select>
               </div>
 
               <div>
                 <label for="fontStyle" class="block text-xs font-bold text-slate-700 mb-1.5">สไตล์ฟอนต์ตัวอักษร</label>
                 <select id="fontStyle" onchange="updatePrompt()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
-                  <option value="ฟอนต์ลายมือภาษาไทยสไตล์มินิมอลน่ารัก (เส้นเรียบมน หัวกลมเล็กหรือไร้หัวแบบลายมือวัยรุ่น อ่านง่าย)" selected="">ลายมือมินิมอลน่ารัก (เส้นเรียบมน อ่านง่าย)</option>
-                  <option value="ฟอนต์ภาษาไทยแบบไม่มีหัว ตัวหนา อ่านง่ายชัดเจน (Clean Bold Sans-serif ไม่เอาฟอนต์แบ๊ว)">ไม่มีหัว ตัวหนา อ่านชัด (Clean Bold ไม่แบ๊ว)</option>
-                  <option value="ฟอนต์แนวตัวเขียนปากกาเมจิกหัวกลม มีชีวิตชีวา อ่านง่ายเต็มตา">ปากกาเมจิก / ตัวเขียนมีหัว</option>
-                  <option value="ตัวอักษร 3D นูนเงาขอบหนา สีสันสดใสมีมิติ">ตัวอักษร 3D นูนเงา (3D Bubble)</option>
+                  <option value="ฟอนต์ลายมือภาษาไทยสไตล์มินิมอลน่ารัก (เส้นเรียบมน หัวกลมเล็กหรือไร้หัวแบบลายมือวัยรุ่น อ่านง่าย) ไม่มีแถบสีทึบและไม่มีกรอบคำพูดทึบด้านหลังตัวอักษร" selected>ลายมือมินิมอล ไม่มีกรอบทึบ (มาตรฐาน Master)</option>
+                  <option value="ฟอนต์ภาษาไทยแบบไม่มีหัว ตัวหนา อ่านง่ายชัดเจน (Clean Bold Sans-serif ไม่เอาฟอนต์แบ๊ว) ไม่มีกรอบทึบด้านหลัง">ไม่มีหัว ตัวหนา อ่านชัด (Clean Bold)</option>
+                  <option value="ตัวอักษร 3D Candy Mochi นูนเงาขอบขาวหนา สีพาสเทลสดใสมีมิติ">ตัวอักษร 3D Candy Mochi นูนเงา</option>
                 </select>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="textBackdrop" class="block text-xs font-bold text-slate-700 mb-1.5">พื้นหลังตัวอักษร</label>
-                <select id="textBackdrop" onchange="updatePrompt()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
-                  <option value="ไม่มีแถบสีทึบและไม่มีกรอบคำพูดทึบด้านหลังตัวอักษร เพื่อให้ภาพดูสะอาด โปร่ง และพรีเมียม" selected="">ไม่มีแถบสี/กรอบคำพูดทึบ (สะอาด โปร่ง พรีเมียม)</option>
-                  <option value="มีป้ายข้อความหรือกรอบคำพูดสีพาสเทลอ่อนๆ รองรับตัวอักษรให้อ่านง่าย">มีป้ายสี/กรอบคำพูดพาสเทลรองรับ</option>
+                <label for="composition" class="block text-xs font-bold text-slate-700 mb-1.5">การจัดสัดส่วนในเฟรม</label>
+                <select id="composition" onchange="updatePrompt()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
+                  <option value="จัดวางตัวละครระดับครึ่งตัว (Waist-up Composition) ซูมให้ใหญ่ชัดเต็มพื้นที่ ~95-98% ของเฟรมสติ๊กเกอร์ วางข้อความด้านข้างตัวละคร 1-3 บรรทัดสั้นๆ" selected>ครึ่งตัวซูมใหญ่ 95-98% + ข้อความด้านข้าง</option>
+                  <option value="จัดวางตัวละครเต็มตัวจิบิ (Full-body Chibi) เห็นท่าทางทั้งตัวชัดเจน ~92-95% ของเฟรม">เต็มตัวจิบิ 92-95% + ข้อความด้านข้าง</option>
+                  <option value="จัดวางตัวอักษรศิลปะขนาดใหญ่เต็มเฟรม ~95% สมดุลสวยงามอ่านง่าย">คำโตเต็มเฟรม ~95% (ไม่มีตัวละคร)</option>
                 </select>
               </div>
 
               <div>
-                <label for="textPosition" class="block text-xs font-bold text-slate-700 mb-1.5">ตำแหน่งวางข้อความ</label>
-                <select id="textPosition" onchange="updatePrompt()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
-                  <option value="ด้านข้างตัวละคร (ซ้าย/ขวา) หรือด้านบนข้างศีรษะ แบ่ง 1-3 บรรทัดสั้นๆ ขนาดตัวอักษรใหญ่กำลังพอดีกับใบหน้าตัวละคร" selected="">ด้านข้างตัวละคร (ซ้าย/ขวา) หรือข้างศีรษะ</option>
-                  <option value="ด้านบนหรือด้านล่างตัวละคร ตัวใหญ่เต็มความกว้างอ่านง่าย">ด้านบน หรือ ด้านล่างตัวละคร</option>
-                  <option value="จัดวางกึ่งกลางเฟรมขนาดใหญ่เต็มพื้นที่ 75-85%">กึ่งกลางเฟรมขนาดใหญ่ (เน้นคำโต)</option>
+                <label for="colorPalette" class="block text-xs font-bold text-slate-700 mb-1.5">โทนสีหลัก</label>
+                <select id="colorPalette" onchange="updatePrompt()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">
+                  <option value="โทนพาสเทลละมุนตาและเอิร์ธโทนสุภาพ ขับผิวและตัวละครให้เด่นชัดทั้งบนแชทพื้นหลังสว่างและ Dark Mode" selected>พาสเทลละมุน & เอิร์ธโทนสุภาพ</option>
+                  <option value="โทนสีสดใสตัดกันชัดเจน (Vibrant High Contrast) อ่านชัดสะดุดตาในหน้าแชท">สีสดใสตัดกันชัด (Vibrant Pop)</option>
+                  <option value="โทนสีพาสเทลแคนดี้หวานละมุนหลากหลายสีสลับกันไม่ซ้ำ">พาสเทลแคนดี้หลากสี (Candy Pastel)</option>
                 </select>
-              </div>
-            </div>
-
-            <!-- 3 Word Categories -->
-            <div class="space-y-3 pt-1">
-              <div>
-                <label for="wordsCat1" class="block text-xs font-bold text-slate-700 mb-1">หมวดที่ 1: คำเฉพาะธีม / คำทักทาย (~10-12 รูป)</label>
-                <textarea id="wordsCat1" rows="2" oninput="updatePrompt()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">อัสลามุอะลัยกุม, วะอะลัยกุมุสลาม, อัลฮัมดุลิลลาฮ์, บิสมิลลาฮ์, อามีน, มาชาอัลลอฮ์, อินชาอัลลอฮ์, ญาซากัลลอฮุคอยรอน, ขอพรให้นะ, สลามค่ะ, สวัสดีตอนเช้า</textarea>
-              </div>
-
-              <div>
-                <label for="wordsCat2" class="block text-xs font-bold text-slate-700 mb-1">หมวดที่ 2: คำใช้ได้ทุกวัน อ้อนๆ กวนเบาๆ (~24-26 รูป)</label>
-                <textarea id="wordsCat2" rows="2" oninput="updatePrompt()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">รับแซ่บ!, จัดไปค่ะ!!, โอเคร, งอน!!, รักเลย, เค้าเสียใจ, ใจเย็นๆ, สู้ๆ นะ, ขอบคุณค่ะ, ฝันดีนะ, 555, HBD, หิวแล้ว, ง่วงจัง, คิดถึงนะ, เก่งมาก, ขอโทษค่ะ, เยี่ยมไปเลย, ได้เลยค่ะ, รอแป๊บนะ, จริงเหรอ?, แงงง, สบายมาก, ยินดีด้วยค่ะ, ดูแลตัวเองนะ</textarea>
-              </div>
-
-              <div id="cat3Wrapper">
-                <label for="wordsCat3" class="block text-xs font-bold text-slate-700 mb-1">หมวดที่ 3: รูปท่าทางเพียวๆ ไม่มีข้อความ (~2-4 รูป)</label>
-                <textarea id="wordsCat3" rows="2" oninput="updatePrompt()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">นั่งเท้าคางเบื่อๆ มีกรอบ "...", ยกนิ้วโป้งให้กำลังใจยิ้มสดใส, กางร่มยิ้มหวานท่ามกลางสายฝน, เอียงคอแอบสงสัยมีเครื่องหมาย ?</textarea>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- CARD 5: โหมดการทำงานของ AI และกฎ LINE Creators Market -->
+        <!-- CARD 5: รายการข้อความ 3 หมวด และข้อมูลลงขาย -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-line-light text-emerald-700 font-bold text-sm flex items-center justify-center">4</span>
+              <h2 class="text-base font-bold text-slate-900">รายการคำพูด 3 หมวด (แก้ไขเองหรือให้ AI เติมให้)</h2>
+            </div>
+            <span id="wordCountBadge" class="text-xs font-semibold text-emerald-700 bg-line-light px-2.5 py-1 rounded-full">รวม 40 รายการ</span>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="wordsCat1" class="block text-xs font-bold text-slate-700 mb-1">หมวดที่ 1: คำเฉพาะธีม / คำทักทาย (~10-12 คำ)</label>
+              <textarea id="wordsCat1" rows="2" oninput="updatePrompt()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">อัสลามุอะลัยกุมค่ะ, วะอะลัยกุมุสลามค่ะ, อัลฮัมดุลิลลาฮ์, บิสมิลลาฮ์, อามีนค่ะ, มาชาอัลลอฮ์, อินชาอัลลอฮ์, ญาซากัลลอฮุคอยรอน, ขอพรให้นะคะ, สลามค่ะ, สวัสดีตอนเช้าค่ะ</textarea>
+            </div>
+
+            <div>
+              <label for="wordsCat2" class="block text-xs font-bold text-slate-700 mb-1">หมวดที่ 2: คำใช้ได้ทุกวัน อ้อนๆ กวนเบาๆ (~24-26 คำ)</label>
+              <textarea id="wordsCat2" rows="2" oninput="updatePrompt()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">รับแซ่บค่ะ!, จัดไปค่ะ!!, โอเครค่ะ, งอน!!, รักเลย, เค้าเสียใจ, ใจเย็นๆ นะ, สู้ๆ นะคะ, ขอบคุณค่ะ, ฝันดีนะคะ, 555, HBD นะคะ, หิวแล้วค่ะ, ง่วงจัง, คิดถึงนะคะ, เก่งมากค่ะ, ขอโทษค่ะ, เยี่ยมไปเลย, ได้เลยค่ะ, รอแป๊บนะคะ, จริงเหรอคะ?, แงงง, สบายมากค่ะ, ยินดีด้วยค่ะ, ดูแลตัวเองนะคะ</textarea>
+            </div>
+
+            <div>
+              <label for="wordsCat3" class="block text-xs font-bold text-slate-700 mb-1">หมวดที่ 3: รูปท่าทางเพียวๆ ไม่มีข้อความ (~2-4 รูป)</label>
+              <textarea id="wordsCat3" rows="2" oninput="updatePrompt()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-line focus:outline-none focus:ring-2 focus:ring-line/20">นั่งเท้าคางเบื่อๆ มีกรอบ "...", ยกนิ้วโป้งให้กำลังใจยิ้มสดใส, กางร่มยิ้มหวาน, เอียงคอแอบสงสัยมีเครื่องหมาย ?</textarea>
+            </div>
+
+            <!-- Optional AI-suggested Metadata Box (Hidden until AI fills or user opens) -->
+            <div id="aiMetadataBox" class="hidden pt-2 border-t border-slate-100 space-y-2.5 bg-slate-50 p-3.5 rounded-xl">
+              <div class="text-xs font-bold text-emerald-800">📝 ข้อมูล Title & Description ที่ AI คิดให้ (≤ 160 ตัวอักษร พร้อมใส่ใน Prompt):</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Title (EN) ≤ 40 ตัวอักษร</label>
+                  <input type="text" id="metaTitleEn" oninput="updatePrompt()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Title (TH) ≤ 40 ตัวอักษร</label>
+                  <input type="text" id="metaTitleTh" oninput="updatePrompt()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Description (EN) ≤ 160 ตัวอักษร</label>
+                  <input type="text" id="metaDescEn" oninput="updatePrompt()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Description (TH) ≤ 160 ตัวอักษร</label>
+                  <input type="text" id="metaDescTh" oninput="updatePrompt()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 6: โหมดการทำงานของ AI (Workflow Mode) -->
         <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
             <span class="w-7 h-7 rounded-lg bg-line-light text-emerald-700 font-bold text-sm flex items-center justify-center">5</span>
-            <h2 class="text-base font-bold text-slate-900">โหมดการทำงานของ AI และมาตรฐาน LINE</h2>
+            <h2 class="text-base font-bold text-slate-900">โหมดการทำงานของ AI (Workflow)</h2>
           </div>
 
-          <div class="space-y-4">
-            <!-- Workflow Mode -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <label class="cursor-pointer">
-                <input type="radio" name="workflowMode" value="preview" class="sr-only radio-card" checked="" onchange="updatePrompt()">
-                <div class="p-3 rounded-xl border border-slate-200 transition flex items-start gap-2.5">
-                  <span class="indicator-dot w-4 h-4 mt-0.5 rounded-full border-2 border-slate-300 shrink-0"></span>
-                  <div>
-                    <div class="text-sm font-semibold">โหมดแชทปกติ (ทำตัวอย่าง 3 แบบก่อน)</div>
-                    <div class="text-xs text-slate-500">เช็กหน้าตาและฟอนต์ก่อนรันครบชุด</div>
-                  </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="workflowMode" value="preview" class="sr-only radio-card" checked onchange="updatePrompt()" />
+              <div class="p-3 rounded-xl border border-slate-200 transition flex items-start gap-2.5">
+                <span class="indicator-dot w-4 h-4 mt-0.5 rounded-full border-2 border-slate-300 shrink-0"></span>
+                <div>
+                  <div class="text-sm font-bold">ขั้นตอนที่ 1: ทำตัวอย่าง 3 แบบก่อน</div>
+                  <div class="text-xs text-slate-500">ตรวจสัดส่วนหน้าตา ชุด และฟอนต์ก่อนรันครบ 42 รูป</div>
                 </div>
-              </label>
+              </div>
+            </label>
 
-              <label class="cursor-pointer">
-                <input type="radio" name="workflowMode" value="auto" class="sr-only radio-card" onchange="updatePrompt()">
-                <div class="p-3 rounded-xl border border-slate-200 transition flex items-start gap-2.5">
-                  <span class="indicator-dot w-4 h-4 mt-0.5 rounded-full border-2 border-slate-300 shrink-0"></span>
-                  <div>
-                    <div class="text-sm font-semibold">โหมด Task อัตโนมัติ (สร้างครบชุดทันที)</div>
-                    <div class="text-xs text-slate-500">ข้ามตัวอย่าง รันครบ + Contact Sheet + .zip</div>
-                  </div>
+            <label class="cursor-pointer">
+              <input type="radio" name="workflowMode" value="auto" class="sr-only radio-card" onchange="updatePrompt()" />
+              <div class="p-3 rounded-xl border border-slate-200 transition flex items-start gap-2.5">
+                <span class="indicator-dot w-4 h-4 mt-0.5 rounded-full border-2 border-slate-300 shrink-0"></span>
+                <div>
+                  <div class="text-sm font-bold">โหมด Task อัตโนมัติ (ครบ 42 รูป + ZIP)</div>
+                  <div class="text-xs text-slate-500">ข้ามตัวอย่าง รันครบชุด + Contact Sheet + .zip ทันที</div>
                 </div>
-              </label>
-            </div>
-
-            <!-- Compliance Checkboxes -->
-            <div class="bg-emerald-50/60 rounded-xl p-3.5 border border-line-border space-y-2">
-              <div class="text-xs font-bold text-emerald-900 mb-1">กฎเข้มงวดเพื่อผ่านการอนุมัติในครั้งเดียว (Zero-Reject Checklist):</div>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="ruleContactSheet" checked="" onchange="updatePrompt()" class="w-4 h-4 rounded text-line focus:ring-line border-slate-300">
-                <span class="text-xs text-slate-700">ตรวจเช็กภาพรวมผ่าน <strong>Contact Sheet</strong> และบีบอัดไฟล์ไว้ที่ <strong>Root ของไฟล์ .zip</strong> (ห้ามซ้อนโฟลเดอร์)</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="ruleSpelling" checked="" onchange="updatePrompt()" class="w-4 h-4 rounded text-line focus:ring-line border-slate-300">
-                <span class="text-xs text-slate-700">ตรวจตัวสะกดภาษาไทย/ทับศัพท์ 100% สระ วรรณยุกต์ การันต์ ไม่ซ้อน ไม่ขาด ไม่เพี้ยน</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="ruleGuideline" checked="" onchange="updatePrompt()" class="w-4 h-4 rounded text-line focus:ring-line border-slate-300">
-                <span class="text-xs text-slate-700">ผ่านเกณฑ์ <strong>Guideline 3.12</strong> (สุภาพ สร้างสรรค์ ไม่มีโลโก้ลิขสิทธิ์ ความรุนแรง การเมือง หรือล้อเลียนศาสนา)</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="ruleMetadata" checked="" onchange="updatePrompt()" class="w-4 h-4 rounded text-line focus:ring-line border-slate-300">
-                <span class="text-xs text-slate-700">สรุป Title (≤40 ตัวอักษร), Description EN/TH (≤160 ตัวอักษร ไร้อิโมจิ), หมวดหมู่ และแจ้งติ๊ก <strong>AI-generated</strong></span>
-              </label>
-            </div>
+              </div>
+            </label>
           </div>
         </section>
 
@@ -1315,33 +528,29 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       <!-- RIGHT COLUMN: Sticky Real-time Generated Master Prompt Preview (5 cols) -->
       <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
         <div class="bg-slate-900 rounded-2xl shadow-xl border border-slate-800 overflow-hidden flex flex-col">
-          <!-- Preview Top Bar -->
           <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-line animate-pulse"></span>
               <span class="text-xs font-bold text-slate-200 tracking-wide uppercase">Master Prompt พร้อมใช้งาน</span>
             </div>
-            <span id="charCountBadge" class="text-[11px] font-mono text-slate-400 bg-slate-800 px-2 py-0.5 rounded-md">5,713 ตัวอักษร</span>
+            <span id="charCountBadge" class="text-[11px] font-mono text-slate-400 bg-slate-800 px-2 py-0.5 rounded-md">0 ตัวอักษร</span>
           </div>
 
-          <!-- Big Prominent Copy Button -->
           <div class="p-3 bg-slate-900 border-b border-slate-800">
             <button type="button" onclick="copyPrompt()" class="w-full py-3 px-4 rounded-xl bg-line hover:bg-line-dark active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-line/25 transition flex items-center justify-center gap-2 cursor-pointer">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
               </svg>
               <span>คัดลอก Prompt (Copy to Clipboard)</span>
             </button>
           </div>
 
-          <!-- Generated Prompt Output Box -->
           <div class="p-4">
-            <textarea id="promptOutput" readonly="" rows="24" class="w-full bg-slate-950/80 text-slate-100 font-mono text-xs leading-relaxed p-3.5 rounded-xl border border-slate-800 focus:outline-none resize-y"></textarea>
+            <textarea id="promptOutput" readonly rows="25" class="w-full bg-slate-950/80 text-slate-100 font-mono text-xs leading-relaxed p-3.5 rounded-xl border border-slate-800 focus:outline-none resize-y"></textarea>
           </div>
 
-          <!-- Bottom Quick Tip -->
           <div class="px-4 py-2.5 bg-slate-950/60 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-            <span>💡 กดคัดลอกแล้วนำไปวางใน AI Chat หรือ Task ได้เลย</span>
+            <span>มาตรฐาน LINE Creators Market 100%</span>
             <button type="button" onclick="copyPrompt()" class="text-line hover:underline font-semibold cursor-pointer">คัดลอกอีกครั้ง</button>
           </div>
         </div>
@@ -1352,220 +561,307 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-2.5">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-2.5 max-w-sm">
       <div class="w-6 h-6 rounded-full bg-line flex items-center justify-center text-white shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
         </svg>
       </div>
-      <span id="toastMessage" class="text-sm font-medium">คัดลอก Master Prompt เรียบร้อยแล้ว!</span>
+      <span id="toastMessage" class="text-xs sm:text-sm font-medium">คัดลอกเรียบร้อยแล้ว!</span>
     </div>
   </div>
 
-  <!-- Hosting Guide Modal -->
-  <div id="hostingModal" class="fixed inset-0 z-50 items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 hidden">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+  <!-- API Settings Modal -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <h3 class="text-lg font-bold text-slate-900">☁️ วิธีนำหน้าเว็บนี้ไปแขวนใช้งานฟรี (ถาวร)</h3>
-        <button type="button" onclick="toggleHostingModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🔑</span>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">ตั้งค่าการเชื่อมต่อ AI (ช่วยคิดคำ 40 คำ)</h3>
+        </div>
+        <button type="button" onclick="toggleApiModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <div class="mt-4 space-y-3 text-sm text-slate-700">
-        <p class="text-slate-600">เว็บนี้ถูกสร้างเป็นไฟล์เดี่ยว (Single-File HTML) คุณสามารถกดปุ่ม <strong>"โหลดไฟล์ .html"</strong> มุมขวาบน แล้วนำไปเปิดใช้ได้ 3 วิธีง่ายๆ ฟรี 100%:</p>
-
-        <div class="p-3.5 rounded-xl bg-emerald-50 border border-line-border">
-          <div class="font-bold text-emerald-900">วิธีที่ 1: Netlify Drop (ง่ายที่สุด ไม่ต้องสมัครซับซ้อน ใช้เวลา 10 วินาที)</div>
-          <p class="text-xs text-emerald-800 mt-1">1. ดาวน์โหลดไฟล์ <code>index.html</code> จากปุ่มด้านบน<br>2. เข้าเว็บ <strong>app.netlify.com/drop</strong><br>3. ลากไฟล์ <code>index.html</code> โยนลงในหน้าเว็บ ระบบจะสร้างลิงก์ URL ให้เปิดใช้งานได้ทั้งในคอมและมือถือทันที</p>
+      <div class="mt-4 space-y-4 text-sm">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 leading-relaxed">
+          <strong>🔒 ความปลอดภัย 100%:</strong> API Key จะถูกบันทึกไว้ใน <code>localStorage</code> ของเบราว์เซอร์บนเครื่องคุณเท่านั้น ไม่มีการส่งไปที่อื่น และเมื่อกดปุ่ม <strong>"โหลด index.html"</strong> ระบบจะตัด Key ออกให้อัตโนมัติ ปลอดภัยแม้เอาโค้ดไปแขวนบน GitHub Public
         </div>
 
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-          <div class="font-bold text-slate-900">วิธีที่ 2: GitHub Pages หรือ Cloudflare Pages (ฟรีตลอดชีพ)</div>
-          <p class="text-xs text-slate-600 mt-1">อัปโหลดไฟล์ <code>index.html</code> ขึ้น Repository ใน GitHub แล้วเปิดใช้งาน GitHub Pages หรือเชื่อมต่อ Cloudflare Pages จะได้ลิงก์ถาวรที่เร็วและเสถียรมาก</p>
+        <div>
+          <label for="apiProviderSelect" class="block text-xs font-bold text-slate-700 mb-1">เลือกผู้ให้บริการ AI (Provider)</label>
+          <select id="apiProviderSelect" onchange="onProviderSelectChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold focus:border-line focus:outline-none">
+            <option value="gemini">1. Google Gemini API (แนะนำ — มีโควตาฟรีที่ aistudio.google.com)</option>
+            <option value="kie">2. Kie.ai API (api.kie.ai/v1/chat/completions)</option>
+            <option value="openai">3. OpenAI API / ChatGPT (api.openai.com/v1/chat/completions)</option>
+          </select>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-          <div class="font-bold text-slate-900">วิธีที่ 3: เปิดตรงจากเครื่องตัวเอง (Offline ได้เลย)</div>
-          <p class="text-xs text-slate-600 mt-1">เก็บไฟล์ <code>index.html</code> ไว้บนหน้าจอคอมพิวเตอร์ แล้วดับเบิลคลิกเปิดด้วย Chrome / Safari / Edge ได้ทันทีโดยไม่ต้องง้อโฮสต์</p>
+        <div>
+          <label for="apiModelInput" class="block text-xs font-bold text-slate-700 mb-1">ชื่อโมเดล (Model Name)</label>
+          <input type="text" id="apiModelInput" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:border-line focus:outline-none" placeholder="gemini-2.5-flash" />
+          <p id="modelHintText" class="text-[11px] text-slate-500 mt-1">แนะนำ: gemini-2.5-flash (เร็วและฟรีจาก Google AI Studio)</p>
+        </div>
+
+        <div>
+          <label for="apiKeyInput" class="block text-xs font-bold text-slate-700 mb-1">API Key ของคุณ</label>
+          <input type="password" id="apiKeyInput" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-line focus:outline-none" placeholder="วาง API Key ที่นี่..." />
         </div>
       </div>
 
-      <div class="mt-5 flex justify-end gap-2">
-        <button type="button" onclick="downloadSelfHTML()" class="px-4 py-2 rounded-xl bg-line hover:bg-line-dark text-white text-sm font-semibold cursor-pointer">
-          ดาวน์โหลดไฟล์ .html ตอนนี้
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+        <button type="button" onclick="clearApiSettings()" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer">
+          ล้าง Key ออกจากเครื่อง
         </button>
-        <button type="button" onclick="toggleHostingModal(false)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold cursor-pointer">
-          ปิดหน้าต่าง
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleApiModal(false)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold cursor-pointer">
+            ยกเลิก
+          </button>
+          <button type="button" onclick="saveApiSettings()" class="px-4 py-2 rounded-xl bg-line hover:bg-line-dark text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">
+            บันทึกการตั้งค่า
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    // Presets Database
+    // Storage Keys
+    const LS_PROVIDER = 'sticker_studio_api_provider';
+    const LS_MODEL = 'sticker_studio_api_model';
+    const LS_KEY = 'sticker_studio_api_key';
+
+    // Default Model Hints per Provider
+    const PROVIDER_DEFAULTS = {
+      gemini: {
+        model: 'gemini-2.5-flash',
+        hint: 'แนะนำ: gemini-2.5-flash (ขอ Key ฟรีได้ที่ aistudio.google.com)'
+      },
+      kie: {
+        model: 'gemini-3.8-flash',
+        hint: 'ตัวอย่างโมเดลบน Kie.ai: gemini-3.8-flash, gpt-5.6, deepseek-v4.1-flash'
+      },
+      openai: {
+        model: 'gpt-4o-mini',
+        hint: 'ตัวอย่างโมเดล OpenAI: gpt-4o-mini, gpt-4o'
+      }
+    };
+
+    // 5 Preset Configurations
     const PRESETS = {
-      hijab: {
+      hijab_female: {
+        gender: 'female',
+        cultureMode: 'muslim',
         stickerType: 'สติ๊กเกอร์ภาพนิ่งทั่วไป (Static Stickers)',
         stickerCount: '40',
         marketLang: 'ภาษาไทยล้วน (ขายในไทย เน้นคำฮิต/คำที่ใช้จริงในแชทคนไทย)',
         politenessTone: 'สุภาพน่ารัก ลงท้าย \'ค่ะ / นะคะ\'',
-        hasCharacter: 'yes',
         characterDesc: 'สาวน้อยฮิญาบสุดคิ้วท์ วัยรุ่นสดใส',
         characterTraits: 'ตากลมโตมีประกายไฮไลต์ แก้มอมชมพูอ่อนๆ แสดงอารมณ์ได้หลากหลาย ทั้งยิ้มหวาน เขิน งอน กวนเบาๆ ซึ้ง',
-        characterOutfit: 'ชุดสุภาพแขนยาวน่ารักและฮิญาบสีพาสเทล พร้อมพร็อพประกอบท่าทางน่ารักๆ',
-        varyOutfits: true,
-        composition: 'จัดวางตัวละครระดับครึ่งตัว (Waist-up Composition) ซูมให้ใหญ่ชัดเต็มพื้นที่ ~95-98% ของเฟรมสติ๊กเกอร์',
+        characterOutfit: 'ชุดสุภาพแขนยาวมิดชิดและผ้าคลุมฮิญาบสีพาสเทล พร้อมพร็อพน่ารักๆ (สลับสีชุดและสไตล์ไม่ซ้ำกันในแต่ละรูป)',
         artStyle: '2D Clean Anime-Chibi Digital Art ลายเส้นสีดำ/น้ำตาลเข้มคมชัดขนาดกำลังดี ลงสีเรียบสะอาดตาแบบ Soft Cel-shading มีมิติแสงเงานุ่มนวล',
-        colorPalette: 'โทนพาสเทลละมุนตาและเอิร์ธโทนสุภาพ ขับผิวและตัวละครให้เด่นชัด',
-        textMode: 'mixed',
-        fontStyle: 'ฟอนต์ลายมือภาษาไทยสไตล์มินิมอลน่ารัก (เส้นเรียบมน หัวกลมเล็กหรือไร้หัวแบบลายมือวัยรุ่น อ่านง่าย)',
-        textBackdrop: 'ไม่มีแถบสีทึบและไม่มีกรอบคำพูดทึบด้านหลังตัวอักษร เพื่อให้ภาพดูสะอาด โปร่ง และพรีเมียม',
-        textPosition: 'ด้านข้างตัวละคร (ซ้าย/ขวา) หรือด้านบนข้างศีรษะ แบ่ง 1-3 บรรทัดสั้นๆ ขนาดตัวอักษรใหญ่กำลังพอดีกับใบหน้าตัวละคร',
-        wordsCat1: 'อัสลามุอะลัยกุม, วะอะลัยกุมุสลาม, อัลฮัมดุลิลลาฮ์, บิสมิลลาฮ์, อามีน, มาชาอัลลอฮ์, อินชาอัลลอฮ์, ญาซากัลลอฮุคอยรอน, ขอพรให้นะ, สลามค่ะ, สวัสดีตอนเช้า',
-        wordsCat2: 'รับแซ่บ!, จัดไปค่ะ!!, โอเคร, งอน!!, รักเลย, เค้าเสียใจ, ใจเย็นๆ, สู้ๆ นะ, ขอบคุณค่ะ, ฝันดีนะ, 555, HBD, หิวแล้ว, ง่วงจัง, คิดถึงนะ, เก่งมาก, ขอโทษค่ะ, เยี่ยมไปเลย, ได้เลยค่ะ, รอแป๊บนะ, จริงเหรอ?, แงงง, สบายมาก, ยินดีด้วยค่ะ, ดูแลตัวเองนะ',
-        wordsCat3: 'นั่งเท้าคางเบื่อๆ มีกรอบ "...", ยกนิ้วโป้งให้กำลังใจยิ้มสดใส, กางร่มยิ้มหวานท่ามกลางสายฝน, เอียงคอแอบสงสัยมีเครื่องหมาย ?'
+        fontStyle: 'ฟอนต์ลายมือภาษาไทยสไตล์มินิมอลน่ารัก (เส้นเรียบมน หัวกลมเล็กหรือไร้หัวแบบลายมือวัยรุ่น อ่านง่าย) ไม่มีแถบสีทึบและไม่มีกรอบคำพูดทึบด้านหลังตัวอักษร',
+        composition: 'จัดวางตัวละครระดับครึ่งตัว (Waist-up Composition) ซูมให้ใหญ่ชัดเต็มพื้นที่ ~95-98% ของเฟรมสติ๊กเกอร์ วางข้อความด้านข้างตัวละคร 1-3 บรรทัดสั้นๆ',
+        colorPalette: 'โทนพาสเทลละมุนตาและเอิร์ธโทนสุภาพ ขับผิวและตัวละครให้เด่นชัดทั้งบนแชทพื้นหลังสว่างและ Dark Mode',
+        wordsCat1: 'อัสลามุอะลัยกุมค่ะ, วะอะลัยกุมุสลามค่ะ, อัลฮัมดุลิลลาฮ์, บิสมิลลาฮ์, อามีนค่ะ, มาชาอัลลอฮ์, อินชาอัลลอฮ์, ญาซากัลลอฮุคอยรอน, ขอพรให้นะคะ, สลามค่ะ, สวัสดีตอนเช้าค่ะ',
+        wordsCat2: 'รับแซ่บค่ะ!, จัดไปค่ะ!!, โอเครค่ะ, งอน!!, รักเลย, เค้าเสียใจ, ใจเย็นๆ นะ, สู้ๆ นะคะ, ขอบคุณค่ะ, ฝันดีนะคะ, 555, HBD นะคะ, หิวแล้วค่ะ, ง่วงจัง, คิดถึงนะคะ, เก่งมากค่ะ, ขอโทษค่ะ, เยี่ยมไปเลย, ได้เลยค่ะ, รอแป๊บนะคะ, จริงเหรอคะ?, แงงง, สบายมากค่ะ, ยินดีด้วยค่ะ, ดูแลตัวเองนะคะ',
+        wordsCat3: 'นั่งเท้าคางเบื่อๆ มีกรอบ "...", ยกนิ้วโป้งให้กำลังใจยิ้มสดใส, กางร่มยิ้มหวาน, เอียงคอแอบสงสัยมีเครื่องหมาย ?',
+        aiTopic: 'สาวน้อยมุสลิมน่ารัก ใช้ตอบแชทประจำวัน ทักทาย ขอบคุณ อ้อนๆ กวนเบาๆ'
       },
-      chubby: {
+      muslim_male: {
+        gender: 'male',
+        cultureMode: 'muslim',
+        stickerType: 'สติ๊กเกอร์ภาพนิ่งทั่วไป (Static Stickers)',
+        stickerCount: '40',
+        marketLang: 'ภาษาไทยล้วน (ขายในไทย เน้นคำฮิต/คำที่ใช้จริงในแชทคนไทย)',
+        politenessTone: 'สุภาพน่ารัก ลงท้าย \'ครับ / นะครับ\'',
+        characterDesc: 'หนุ่มน้อยมุสลิมสุดคิ้วท์ หน้าตาสดใสใจดี',
+        characterTraits: 'ตากลมโตเป็นประกาย ยิ้มอบอุ่นจริงใจ แสดงสีหน้าได้หลากหลาย ทั้งยิ้มทักทาย เขิน เกาหัว ง่วง สู้ๆ',
+        characterOutfit: 'ชุดโต๊ปหรือเสื้อเชิ้ตแขนยาวสุภาพเรียบร้อย สวมหมวกกะปิเยาะห์ (Kufi) สีพาสเทล/เอิร์ธโทน สลับสีชุดไม่ซ้ำกันในแต่ละรูป',
+        artStyle: '2D Clean Anime-Chibi Digital Art ลายเส้นสีดำ/น้ำตาลเข้มคมชัดขนาดกำลังดี ลงสีเรียบสะอาดตาแบบ Soft Cel-shading มีมิติแสงเงานุ่มนวล',
+        fontStyle: 'ฟอนต์ลายมือภาษาไทยสไตล์มินิมอลน่ารัก (เส้นเรียบมน หัวกลมเล็กหรือไร้หัวแบบลายมือวัยรุ่น อ่านง่าย) ไม่มีแถบสีทึบและไม่มีกรอบคำพูดทึบด้านหลังตัวอักษร',
+        composition: 'จัดวางตัวละครระดับครึ่งตัว (Waist-up Composition) ซูมให้ใหญ่ชัดเต็มพื้นที่ ~95-98% ของเฟรมสติ๊กเกอร์ วางข้อความด้านข้างตัวละคร 1-3 บรรทัดสั้นๆ',
+        colorPalette: 'โทนพาสเทลละมุนตาและเอิร์ธโทนสุภาพ ขับผิวและตัวละครให้เด่นชัดทั้งบนแชทพื้นหลังสว่างและ Dark Mode',
+        wordsCat1: 'อัสลามุอะลัยกุมครับ, วะอะลัยกุมุสลามครับ, อัลฮัมดุลิลลาฮ์, บิสมิลลาฮ์, อามีนครับ, มาชาอัลลอฮ์, อินชาอัลลอฮ์, ญาซากัลลอฮุคอยรอน, ขอพรให้นะครับ, สลามครับ, สวัสดีตอนเช้าครับ',
+        wordsCat2: 'รับทราบครับ!, จัดไปครับ!!, โอเคครับ, ขอบคุณครับ, ขอโทษครับ, สู้ๆ นะครับ, ฝันดีนะครับ, ยินดีด้วยครับ, ได้เลยครับ, รอสักครู่นะครับ, 555, เยี่ยมมากครับ, หิวแล้วครับ, ง่วงจัง, คิดถึงนะครับ, ใจเย็นๆ นะครับ, แงงง, สบายมากครับ, ดูแลตัวเองนะครับ, เดินทางปลอดภัยครับ, เหนื่อยหน่อยนะครับ, เก่งมากครับ, จริงเหรอครับ?, พร้อมลุยครับ, พักผ่อนเยอะๆ นะครับ',
+        wordsCat3: 'ยกนิ้วโป้งยิ้มกว้างให้กำลังใจ, นั่งเท้าคางคิดอะไรเพลินๆ มีกรอบ "...", โบกมือทักทายยิ้มสดใส, เกาหัวทำหน้างงมีเครื่องหมาย ?',
+        aiTopic: 'หนุ่มมุสลิมสุภาพใจดี ใส่หมวกกะปิเยาะห์ ใช้ทักทาย ตอบแชท ขอบคุณ และให้กำลังใจ'
+      },
+      office_female: {
+        gender: 'female',
+        cultureMode: 'general',
+        stickerType: 'สติ๊กเกอร์ภาพนิ่งทั่วไป (Static Stickers)',
+        stickerCount: '40',
+        marketLang: 'ภาษาไทยล้วน (ขายในไทย เน้นคำฮิต/คำที่ใช้จริงในแชทคนไทย)',
+        politenessTone: 'สุภาพน่ารัก ลงท้าย \'ค่ะ / นะคะ\'',
+        characterDesc: 'พนักงานออฟฟิศหญิงจิบิสุดน่ารัก หน้าตาสดใสปนขี้เล่น',
+        characterTraits: 'ตากลมโตมีประกาย แสดงสีหน้าได้ทั้งโหมดสุภาพโค้งคำนับส่งหัวหน้า และโหมดแอบกวนน่ารักๆ',
+        characterOutfit: 'เสื้อเชิ้ตทำงานหรือเบลเซอร์สไตล์มินิมอลพร้อมสายคล้องบัตรพนักงาน สลับสีชุดและพร็อพทำงานไม่ซ้ำกัน',
+        artStyle: '2D Clean Anime-Chibi Digital Art ลายเส้นสีดำ/น้ำตาลเข้มคมชัดขนาดกำลังดี ลงสีเรียบสะอาดตาแบบ Soft Cel-shading มีมิติแสงเงานุ่มนวล',
+        fontStyle: 'ฟอนต์ลายมือภาษาไทยสไตล์มินิมอลน่ารัก (เส้นเรียบมน หัวกลมเล็กหรือไร้หัวแบบลายมือวัยรุ่น อ่านง่าย) ไม่มีแถบสีทึบและไม่มีกรอบคำพูดทึบด้านหลังตัวอักษร',
+        composition: 'จัดวางตัวละครระดับครึ่งตัว (Waist-up Composition) ซูมให้ใหญ่ชัดเต็มพื้นที่ ~95-98% ของเฟรมสติ๊กเกอร์ วางข้อความด้านข้างตัวละคร 1-3 บรรทัดสั้นๆ',
+        colorPalette: 'โทนพาสเทลละมุนตาและเอิร์ธโทนสุภาพ ขับผิวและตัวละครให้เด่นชัดทั้งบนแชทพื้นหลังสว่างและ Dark Mode',
+        wordsCat1: 'ขออนุญาตลาค่ะ, ขออนุญาตลาป่วยค่ะ, ขออนุญาตลากิจค่ะ, ขออนุญาตลาพักร้อนค่ะ, ขออนุญาตเข้าสายค่ะ, ขออนุญาตกลับก่อนค่ะ, ยื่นใบลาเรียบร้อยค่ะ, ฝากงานไว้ด้วยนะคะ, ขอบคุณที่อนุมัติค่ะ, ขออภัยในความไม่สะดวกค่ะ',
+        wordsCat2: 'รับทราบค่ะ!, จัดการให้เรียบร้อยค่ะ, กำลังรีบทำให้ค่ะ, โอเคค่ะ, ขอบคุณมากๆ ค่ะ, สู้ๆ นะคะ, ลาป่วย (ทิพย์) ค่ะ, ตัวอยู่บ้าน ใจอยู่งานค่ะ, ลาไปชาร์จแบตค่ะ, ลาไปซ่อมร่างค่ะ, ลาไปฮีลใจค่ะ, ร่างกายต้องการทะเลค่ะ, เตียงดูด ลุกไม่ขึ้นค่ะ, ลาไปใช้เงินค่ะ, ติดต่อได้ แต่อย่าโทรค่ะ, อย่าตาม งานด่วนไม่มีจริงค่ะ, สมองไม่แล่น ขอลาค่ะ, ฝนตก รถติด ขออนุญาตลาค่ะ, พรุ่งนี้เจอกันค่ะ, พักผ่อนเยอะๆ นะคะ, เยี่ยมไปเลยค่ะ, แงงง เหนื่อยจัง, 555, เงินเดือนออกแล้ว!, ยินดีด้วยค่ะ',
+        wordsCat3: 'จิบกาแฟทำหน้ามึนๆ ยามเช้า, โค้งคำนับสุภาพยิ้มหวาน, นั่งฟุบหน้าลงกับโต๊ะทำงานหมดแรง, ยกนิ้วโป้งให้กำลังใจ',
+        aiTopic: 'สาวออฟฟิศสายลางาน สุภาพปนฮา ใช้คุยกับหัวหน้าและเพื่อนร่วมงาน'
+      },
+      chubby_male: {
+        gender: 'male',
+        cultureMode: 'general',
         stickerType: 'สติ๊กเกอร์ภาพนิ่งทั่วไป (Static Stickers)',
         stickerCount: '40',
         marketLang: 'ภาษาไทยล้วน (ขายในไทย เน้นคำฮิต/คำที่ใช้จริงในแชทคนไทย)',
         politenessTone: 'กวนๆ เป็นกันเอง สนุกสนาน (ใช้คำฮิตวัยรุ่น/สายทำงาน)',
-        hasCharacter: 'yes',
         characterDesc: 'เด็กผู้ชายอ้วนจ้ำม่ำแก้มยุ้ย พุงป่องเห็นชัด ทรง "ตัวตึง"',
         characterTraits: 'หน้าตากวนๆ มั่นใจ ยักคิ้วหลิ่วตา ทำหน้าอร่อยฟิน หรือทำหน้าหมดแรงแบบตลกๆ',
         characterOutfit: 'เสื้อยืดสีพื้นกับชุดเอี๊ยมยีนส์หรือกางเกงขาสั้นน่ารัก พร้อมพร็อพของกินและอุปกรณ์ทำงาน',
-        varyOutfits: true,
-        composition: 'จัดวางตัวละครเต็มตัว (Full-body Chibi Composition) สัดส่วนหัวโตตัวเล็กน่ารัก เห็นท่าทางทั้งตัวชัดเจน ~90-95% ของเฟรม',
         artStyle: '3D Pixar-Style Cute Chibi Rendering แสงเงาสวยงามมีมิติ ผิวสัมผัสละมุนตา น่ารักสมจริง',
-        colorPalette: 'โทนสีสดใสตัดกันชัดเจน (Vibrant & High Contrast) ดึงดูดสายตาในหน้าแชท',
-        textMode: 'all_text',
-        fontStyle: 'ฟอนต์ภาษาไทยแบบไม่มีหัว ตัวหนา อ่านง่ายชัดเจน (Clean Bold Sans-serif ไม่เอาฟอนต์แบ๊ว)',
-        textBackdrop: 'ไม่มีแถบสีทึบและไม่มีกรอบคำพูดทึบด้านหลังตัวอักษร เพื่อให้ภาพดูสะอาด โปร่ง และพรีเมียม',
-        textPosition: 'ด้านข้างตัวละคร (ซ้าย/ขวา) หรือด้านบนข้างศีรษะ แบ่ง 1-3 บรรทัดสั้นๆ ขนาดตัวอักษรใหญ่กำลังพอดีกับใบหน้าตัวละคร',
+        fontStyle: 'ฟอนต์ภาษาไทยแบบไม่มีหัว ตัวหนา อ่านง่ายชัดเจน (Clean Bold Sans-serif ไม่เอาฟอนต์แบ๊ว) ไม่มีกรอบทึบด้านหลัง',
+        composition: 'จัดวางตัวละครเต็มตัวจิบิ (Full-body Chibi) เห็นท่าทางทั้งตัวชัดเจน ~92-95% ของเฟรม',
+        colorPalette: 'โทนสีสดใสตัดกันชัดเจน (Vibrant High Contrast) อ่านชัดสะดุดตาในหน้าแชท',
         wordsCat1: 'ตัวตึง, แน่นเปรี๊ยะ, งานไม่เดิน เน้นเดินไปกิน, เรื่องกินเรื่องใหญ่, ผอมชาตินี้ อร่อยชาติหน้า, พุงนำนม, หมูกระทะเยียวยาทุกสิ่ง, อิ่มจนจุก, อร่อยแสงออกปาก, ลดน้ำหนักพรุ่งนี้ละกัน, ร่างกายต้องการของหวาน',
-        wordsCat2: 'ขี้เกียจตัวเป็นขน, แบตหมด, สมองไม่แล่น, ขอพักสายตาแป๊บ, วิญญาณหลุด, อย่าเพิ่งสั่งงาน, เดี๋ยวทำให้ (ชาติหน้า), รับทราบ...แต่ไม่ทำ, งานด่วนไม่มีจริง, ใจอยู่บ้านแล้ว, เมื่อไหร่จะเลิกงาน, ขออู้งานแป๊บ, ขิตแล้วครับ, สู้ชีวิต แต่ชีวิตสู้กลับ, นอนดีกว่า, เงินเดือนออกแล้ว!, ช็อตฟีล, เอาที่สบายใจ, ขอบคุณค้าบ, โอเค จัดไป, ฝันดีครับ',
-        wordsCat3: ''
+        wordsCat2: 'ขี้เกียจตัวเป็นขน, แบตหมด, สมองไม่แล่น, ขอพักสายตาแป๊บ, วิญญาณหลุด, อย่าเพิ่งสั่งงาน, เดี๋ยวทำให้ (ชาติหน้า), รับทราบ...แต่ไม่ทำ, งานด่วนไม่มีจริง, ใจอยู่บ้านแล้ว, เมื่อไหร่จะเลิกงาน, ขออู้งานแป๊บ, ขิตแล้วครับ, สู้ชีวิต แต่ชีวิตสู้กลับ, นอนดีกว่า, เงินเดือนออกแล้ว!, ช็อตฟีล, เอาที่สบายใจ, ขอบคุณค้าบ, โอเค จัดไป, ฝันดีครับ, หิวแล้ววว, ขอกินคำนึง, เตียงดูด, ไม่ไหวอย่าฝืน',
+        wordsCat3: 'ลูบพุงกลมๆ ทำหน้าฟินตาเป็นประกาย, นอนแผ่หลาหมดสภาพบนพื้น, ยกนิ้วโป้งทำหน้าตึงสุดมั่นใจ, แอบชะโงกหน้ามองหาของกิน',
+        aiTopic: 'เด็กอ้วนตัวตึง สายกินและสายขี้เกียจทำงาน คำกวนๆ ฮาๆ'
       },
-      textonly: {
+      candy_text: {
+        gender: 'neutral',
+        cultureMode: 'general',
         stickerType: 'สติ๊กเกอร์ภาพนิ่งทั่วไป (Static Stickers)',
         stickerCount: '40',
         marketLang: 'ภาษาไทยล้วน (ขายในไทย เน้นคำฮิต/คำที่ใช้จริงในแชทคนไทย)',
-        politenessTone: 'สุภาพทางการ (เหมาะส่งหัวหน้า ลูกค้า ผู้ใหญ่)',
-        hasCharacter: 'no',
-        characterDesc: '',
-        characterTraits: '',
-        characterOutfit: '',
-        varyOutfits: false,
+        politenessTone: 'สุภาพน่ารัก ลงท้าย \'ค่ะ / นะคะ\'',
+        characterDesc: 'ไม่มีตัวละคร (เน้นศิลปะตัวอักษรคำโต 3D Candy Mochi พาสเทลล้วน 100%)',
+        characterTraits: 'ตัวอักษรนูนเด้งคล้ายเยลลี่และขนมโมจิ มีไฮไลต์เงาวาว ตกแต่งด้วยดาว หัวใจ ประกายวิ้งๆ เล็กๆ',
+        characterOutfit: 'ไม่มีเสื้อผ้า (เน้นการไล่เฉดสีพาสเทลและเอฟเฟกต์แสงเงาบนตัวอักษรไม่ซ้ำกันในแต่ละคำ)',
+        artStyle: '3D Glossy Candy & Mochi Bubble Typography ตัวอักษรนูนเงานุ่มเด้งคล้ายเยลลี่/โมจิ สีพาสเทล มีมิติแสงสะท้อนสวยงาม (ไม่มีตัวละคร)',
+        fontStyle: 'ตัวอักษร 3D Candy Mochi นูนเงาขอบขาวหนา สีพาสเทลสดใสมีมิติ',
         composition: 'จัดวางตัวอักษรศิลปะขนาดใหญ่เต็มเฟรม ~95% สมดุลสวยงามอ่านง่าย',
-        artStyle: '3D Glossy Candy & Mochi Bubble Typography ตัวอักษรนูนเงานุ่มเด้งคล้ายเยลลี่/โมจิ มีมิติแสงสะท้อนสวยงาม',
-        colorPalette: 'โทนสีสันหลากหลายสลับสีสดใสไม่ซ้ำกันในแต่ละรูป (Colorful Variety)',
-        textMode: 'all_text',
-        fontStyle: 'ตัวอักษร 3D นูนเงาขอบหนา สีสันสดใสมีมิติ',
-        textBackdrop: 'ไม่มีแถบสีทึบและไม่มีกรอบคำพูดทึบด้านหลังตัวอักษร เพื่อให้ภาพดูสะอาด โปร่ง และพรีเมียม',
-        textPosition: 'จัดวางกึ่งกลางเฟรมขนาดใหญ่เต็มพื้นที่ 75-85%',
-        wordsCat1: 'สวัสดีค่ะ, สวัสดีตอนเช้า, ขอบคุณมากๆ ค่ะ, ยินดีให้บริการค่ะ, รับทราบค่ะ, เรียบร้อยแล้วค่ะ, รบกวนด้วยนะคะ, ขออภัยในความไม่สะดวกค่ะ, เดินทางปลอดภัยนะคะ, สุขภาพแข็งแรงนะคะ',
-        wordsCat2: 'ได้เลยค่ะ, โอเคค่ะ, เยี่ยมมากค่ะ, สุดยอดไปเลย, สู้ๆ นะคะ, พักผ่อนเยอะๆ นะ, ฝันดีราตรีสวัสดิ์, คิดถึงนะคะ, หายไวๆ นะคะ, เฮงๆ รวยๆ ค่ะ, อนุโมทนาสาธุค่ะ, ยินดีด้วยนะคะ, ไว้คุยกันใหม่นะ, รอสักครู่นะคะ, ส่งกำลังใจให้ค่ะ, ขอบพระคุณอย่างสูง',
-        wordsCat3: ''
-      },
-      customname: {
-        stickerType: 'สติ๊กเกอร์เติมคำ (Custom Stickers — เว้นช่องว่างสำหรับให้ผู้ซื้อพิมพ์ชื่อ/ข้อความสั้นๆ ลงไปได้)',
-        stickerCount: '40',
-        marketLang: 'ภาษาไทยล้วน (ขายในไทย เน้นคำฮิต/คำที่ใช้จริงในแชทคนไทย)',
-        politenessTone: 'กลางๆ ไม่มีคำลงท้าย (ใช้ได้ทุกเพศทุกวัย)',
-        hasCharacter: 'yes',
-        characterDesc: 'น้องแมวส้มอ้วนกลม ขนฟูน่ารัก ใส่ผ้าพันคอจิ๋ว',
-        characterTraits: 'ตากลมแป๋ว หนวดกระดิก ท่าทางออดอ้อนน่ารักและขี้เล่น',
-        characterOutfit: 'ผ้าพันคอสีพาสเทลและป้ายชื่อน่ารัก พร้อมเว้นพื้นที่ป้ายว่างสำหรับให้ผู้ซื้อเติมชื่อตัวเอง',
-        varyOutfits: true,
-        composition: 'จัดวางตัวละครระดับครึ่งตัว (Waist-up Composition) ซูมให้ใหญ่ชัดเต็มพื้นที่ ~95-98% ของเฟรมสติ๊กเกอร์',
-        artStyle: 'Kawaii Pastel Flat Vector ลายเส้นเวกเตอร์ขอบคมสะอาดตา สีสันน่ารักมินิมอล',
-        colorPalette: 'โทนพาสเทลละมุนตาและเอิร์ธโทนสุภาพ ขับผิวและตัวละครให้เด่นชัด',
-        textMode: 'custom_blank',
-        fontStyle: 'ฟอนต์ลายมือภาษาไทยสไตล์มินิมอลน่ารัก (เส้นเรียบมน หัวกลมเล็กหรือไร้หัวแบบลายมือวัยรุ่น อ่านง่าย)',
-        textBackdrop: 'มีป้ายข้อความหรือกรอบคำพูดสีพาสเทลอ่อนๆ รองรับตัวอักษรให้อ่านง่าย',
-        textPosition: 'ด้านบนหรือด้านล่างตัวละคร ตัวใหญ่เต็มความกว้างอ่านง่าย',
-        wordsCat1: '[ชื่อ] มาแล้ว!, [ชื่อ] ทักทาย, [ชื่อ] สวัสดี, [ชื่อ] ขอบคุณ, [ชื่อ] รับทราบ, [ชื่อ] จัดให้, [ชื่อ] พร้อมลุย, [ชื่อ] รายงานตัว, [ชื่อ] ฝากด้วยนะ, [ชื่อ] ยินดีด้วย',
-        wordsCat2: '[ชื่อ] โอเค, [ชื่อ] งอนแล้วนะ, [ชื่อ] รักนะ, [ชื่อ] คิดถึง, [ชื่อ] หิวแล้ว, [ชื่อ] ง่วงจัง, [ชื่อ] สู้ๆ, [ชื่อ] ขอโทษนะ, [ชื่อ] เยี่ยมเลย, [ชื่อ] รอแป๊บ, [ชื่อ] ฝันดี, [ชื่อ] 555, [ชื่อ] ใจเย็นๆ, [ชื่อ] เหนื่อยจัง, [ชื่อ] สบายมาก',
-        wordsCat3: ''
+        colorPalette: 'โทนสีพาสเทลแคนดี้หวานละมุนหลากหลายสีสลับกันไม่ซ้ำ',
+        wordsCat1: 'สวัสดีค่ะ, สวัสดีตอนเช้าค่ะ, ขอบคุณมากๆ ค่ะ, ยินดีให้บริการค่ะ, รับทราบค่ะ, เรียบร้อยแล้วค่ะ, รบกวนด้วยนะคะ, ขออภัยในความไม่สะดวกค่ะ, เดินทางปลอดภัยนะคะ, สุขภาพแข็งแรงนะคะ',
+        wordsCat2: 'ได้เลยค่ะ, โอเคค่ะ, เยี่ยมมากค่ะ, สุดยอดไปเลย, สู้ๆ นะคะ, พักผ่อนเยอะๆ นะ, ฝันดีราตรีสวัสดิ์, คิดถึงนะคะ, หายไวๆ นะคะ, เฮงๆ รวยๆ ค่ะ, อนุโมทนาสาธุค่ะ, ยินดีด้วยนะคะ, ไว้คุยกันใหม่นะ, รอสักครู่นะคะ, ส่งกำลังใจให้ค่ะ, ขอบพระคุณอย่างสูง, รักนะคะ, ใจเย็นๆ นะคะ, เก่งที่สุดเลย, รับแซ่บค่ะ, จัดไปค่ะ, หิวแล้วค่ะ, ง่วงจังเลย, 55555, HBD นะคะ, สบายมากค่ะ',
+        wordsCat3: 'สัญลักษณ์หัวใจพาสเทล 3D ล้อมรอบคำว่า LOVE, เครื่องหมายคำถาม ??? สีพาสเทลน่ารัก, ดาววิ้งๆ และหัวใจดวงโต, สัญลักษณ์ OK สีพาสเทลนูนเงา',
+        aiTopic: 'สติ๊กเกอร์คำโตตัวอักษร 3D พาสเทล ไม่มีตัวละคร อ่านชัดส่งง่ายทุกวัย'
       }
     };
 
+    function getRadioValue(name) {
+      const el = document.querySelector(`input[name="${name}"]:checked`);
+      return el ? el.value : '';
+    }
+
     function setRadioValue(name, val) {
-      const radios = document.querySelectorAll(`input[name="${name}"]`);
-      radios.forEach(r => {
+      document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
         r.checked = (r.value === val);
       });
     }
 
-    function getRadioValue(name) {
-      const checked = document.querySelector(`input[name="${name}"]:checked`);
-      return checked ? checked.value : '';
+    // Handle Gender & Culture interactive updates
+    function handleGenderCultureChange() {
+      const gender = getRadioValue('gender');
+      const culture = getRadioValue('cultureMode');
+      const charWrapper = document.getElementById('characterFieldsWrapper');
+
+      if (gender === 'neutral') {
+        charWrapper.classList.add('opacity-60');
+      } else {
+        charWrapper.classList.remove('opacity-60');
+      }
+
+      // Smart auto-adjust character & politeness when toggling gender/culture
+      if (gender === 'female') {
+        document.getElementById('politenessTone').value = 'สุภาพน่ารัก ลงท้าย \'ค่ะ / นะคะ\'';
+        if (culture === 'muslim') {
+          document.getElementById('characterDesc').value = 'สาวน้อยฮิญาบสุดคิ้วท์ วัยรุ่นสดใส';
+          document.getElementById('characterOutfit').value = 'ชุดสุภาพแขนยาวมิดชิดและผ้าคลุมฮิญาบสีพาสเทล พร้อมพร็อพน่ารักๆ (สลับสีชุดและสไตล์ไม่ซ้ำกันในแต่ละรูป)';
+          document.getElementById('wordsCat1').value = 'อัสลามุอะลัยกุมค่ะ, วะอะลัยกุมุสลามค่ะ, อัลฮัมดุลิลลาฮ์, บิสมิลลาฮ์, อามีนค่ะ, มาชาอัลลอฮ์, อินชาอัลลอฮ์, ญาซากัลลอฮุคอยรอน, ขอพรให้นะคะ, สลามค่ะ, สวัสดีตอนเช้าค่ะ';
+        } else {
+          if (document.getElementById('characterDesc').value.includes('ฮิญาบ') || document.getElementById('characterDesc').value.includes('มุสลิม')) {
+            document.getElementById('characterDesc').value = 'สาวน้อยคาแรกเตอร์สุดคิ้วท์ วัยรุ่นสดใส';
+            document.getElementById('characterOutfit').value = 'ชุดแฟชั่นน่ารักสดใสสไตล์มินิมอล พร้อมพร็อพประกอบท่าทาง (สลับชุดและทรงผมน่ารักๆ ไม่ซ้ำกัน)';
+          }
+          if (document.getElementById('wordsCat1').value.includes('อัสลามุอะลัยกุม')) {
+            document.getElementById('wordsCat1').value = 'สวัสดีค่ะ, สวัสดีตอนเช้าค่ะ, ทักทายค่ะ, มาแล้วค่ะ, รายงานตัวค่ะ, ขอบคุณมากๆ ค่ะ, ยินดีค่ะ, ขอให้เป็นวันที่ดีนะคะ, เดินทางปลอดภัยนะคะ, เฮงๆ ปังๆ ค่ะ';
+          }
+        }
+      } else if (gender === 'male') {
+        document.getElementById('politenessTone').value = 'สุภาพน่ารัก ลงท้าย \'ครับ / นะครับ\'';
+        if (culture === 'muslim') {
+          document.getElementById('characterDesc').value = 'หนุ่มน้อยมุสลิมสุดคิ้วท์ หน้าตาสดใสใจดี';
+          document.getElementById('characterOutfit').value = 'ชุดโต๊ปหรือเสื้อเชิ้ตแขนยาวสุภาพเรียบร้อย สวมหมวกกะปิเยาะห์ (Kufi) สีพาสเทล/เอิร์ธโทน สลับสีชุดไม่ซ้ำกันในแต่ละรูป';
+          document.getElementById('wordsCat1').value = 'อัสลามุอะลัยกุมครับ, วะอะลัยกุมุสลามครับ, อัลฮัมดุลิลลาฮ์, บิสมิลลาฮ์, อามีนครับ, มาชาอัลลอฮ์, อินชาอัลลอฮ์, ญาซากัลลอฮุคอยรอน, ขอพรให้นะครับ, สลามครับ, สวัสดีตอนเช้าครับ';
+        } else {
+          if (document.getElementById('characterDesc').value.includes('ฮิญาบ') || document.getElementById('characterDesc').value.includes('มุสลิม')) {
+            document.getElementById('characterDesc').value = 'หนุ่มน้อยคาแรกเตอร์สุดคิ้วท์ สดใสขี้เล่น';
+            document.getElementById('characterOutfit').value = 'เสื้อยืดโอเวอร์ไซส์หรือเสื้อเชิ้ตลำลองสไตล์มินิมอล สลับสีชุดและพร็อพไม่ซ้ำกัน';
+          }
+          if (document.getElementById('wordsCat1').value.includes('อัสลามุอะลัยกุม')) {
+            document.getElementById('wordsCat1').value = 'สวัสดีครับ, สวัสดีตอนเช้าครับ, ทักทายครับ, มาแล้วครับ, รายงานตัวครับ, ขอบคุณมากๆ ครับ, ยินดีครับ, ขอให้เป็นวันที่ดีนะครับ, เดินทางปลอดภัยครับ, เฮงๆ ปังๆ ครับ';
+          }
+        }
+      } else {
+        document.getElementById('politenessTone').value = 'กลางๆ ไม่มีคำลงท้าย (ใช้ได้ทุกเพศทุกวัย)';
+        if (culture === 'muslim') {
+          document.getElementById('characterDesc').value = 'มาสคอตตัวการ์ตูนน่ารักหรือตัวอักษรศิลปะสไตล์อบอุ่นสุภาพ';
+          document.getElementById('wordsCat1').value = 'อัสลามุอะลัยกุม, วะอะลัยกุมุสลาม, อัลฮัมดุลิลลาฮ์, บิสมิลลาฮ์, อามีน, มาชาอัลลอฮ์, อินชาอัลลอฮ์, ญาซากัลลอฮุคอยรอน, ขอพรให้นะ, สลาม, สวัสดีตอนเช้า';
+        }
+      }
+
+      updatePrompt();
     }
 
     function applyPreset(key) {
       const p = PRESETS[key];
       if (!p) return;
 
+      setRadioValue('gender', p.gender);
+      setRadioValue('cultureMode', p.cultureMode);
       setRadioValue('stickerType', p.stickerType);
       document.getElementById('stickerCount').value = p.stickerCount;
       document.getElementById('marketLang').value = p.marketLang;
       document.getElementById('politenessTone').value = p.politenessTone;
-      setRadioValue('hasCharacter', p.hasCharacter);
       document.getElementById('characterDesc').value = p.characterDesc;
       document.getElementById('characterTraits').value = p.characterTraits;
       document.getElementById('characterOutfit').value = p.characterOutfit;
-      document.getElementById('varyOutfits').checked = p.varyOutfits;
-      document.getElementById('composition').value = p.composition;
       document.getElementById('artStyle').value = p.artStyle;
-      document.getElementById('colorPalette').value = p.colorPalette;
-      document.getElementById('textMode').value = p.textMode;
       document.getElementById('fontStyle').value = p.fontStyle;
-      document.getElementById('textBackdrop').value = p.textBackdrop;
-      document.getElementById('textPosition').value = p.textPosition;
+      document.getElementById('composition').value = p.composition;
+      document.getElementById('colorPalette').value = p.colorPalette;
       document.getElementById('wordsCat1').value = p.wordsCat1;
       document.getElementById('wordsCat2').value = p.wordsCat2;
       document.getElementById('wordsCat3').value = p.wordsCat3;
+      document.getElementById('aiTopicInput').value = p.aiTopic;
 
-      toggleCharacterFields();
-      updatePrompt();
+      document.getElementById('aiMetadataBox').classList.add('hidden');
+      document.getElementById('metaTitleEn').value = '';
+      document.getElementById('metaTitleTh').value = '';
+      document.getElementById('metaDescEn').value = '';
+      document.getElementById('metaDescTh').value = '';
+
+      handleGenderCultureChange();
       showToast('โหลดเทมเพลตสำเร็จรูปเรียบร้อยแล้ว!');
     }
 
     function resetForm() {
-      applyPreset('hijab');
       setRadioValue('workflowMode', 'preview');
-      document.getElementById('ruleWhiteOutline').checked = true;
-      document.getElementById('ruleDarkMode').checked = true;
-      document.getElementById('ruleTabNoText').checked = true;
-      document.getElementById('ruleContactSheet').checked = true;
-      document.getElementById('ruleSpelling').checked = true;
-      document.getElementById('ruleGuideline').checked = true;
-      document.getElementById('ruleMetadata').checked = true;
-      updatePrompt();
-      showToast('รีเซ็ตค่าเป็นมาตรฐานเริ่มต้นแล้ว');
+      applyPreset('hijab_female');
+      showToast('รีเซ็ตค่าเริ่มต้นเรียบร้อย');
     }
 
-    function setQuickChar(text) {
-      setRadioValue('hasCharacter', 'yes');
-      toggleCharacterFields();
-      document.getElementById('characterDesc').value = text;
-      updatePrompt();
-    }
-
-    function toggleCharacterFields() {
-      const hasChar = getRadioValue('hasCharacter') === 'yes';
-      const wrapper = document.getElementById('characterFieldsWrapper');
-      if (hasChar) {
-        wrapper.classList.remove('opacity-40', 'pointer-events-none');
-      } else {
-        wrapper.classList.add('opacity-40', 'pointer-events-none');
-      }
+    function countTotalWords() {
+      const c1 = document.getElementById('wordsCat1').value.split(',').map(s => s.trim()).filter(Boolean).length;
+      const c2 = document.getElementById('wordsCat2').value.split(',').map(s => s.trim()).filter(Boolean).length;
+      const c3 = document.getElementById('wordsCat3').value.split(',').map(s => s.trim()).filter(Boolean).length;
+      return c1 + c2 + c3;
     }
 
     function updatePrompt() {
+      const gender = getRadioValue('gender');
+      const culture = getRadioValue('cultureMode');
       const stickerType = getRadioValue('stickerType');
       const count = parseInt(document.getElementById('stickerCount').value, 10) || 40;
       const totalFiles = count + 2;
@@ -1573,150 +869,134 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       const marketLang = document.getElementById('marketLang').value;
       const politenessTone = document.getElementById('politenessTone').value;
 
-      const hasCharacter = getRadioValue('hasCharacter') === 'yes';
-      const charDesc = document.getElementById('characterDesc').value.trim() || 'ตัวละครน่ารักสดใส';
+      const charDesc = document.getElementById('characterDesc').value.trim();
       const charTraits = document.getElementById('characterTraits').value.trim();
       const charOutfit = document.getElementById('characterOutfit').value.trim();
-      const varyOutfits = document.getElementById('varyOutfits').checked;
-      const composition = document.getElementById('composition').value;
-
       const artStyle = document.getElementById('artStyle').value;
-      const colorPalette = document.getElementById('colorPalette').value;
-      const ruleWhiteOutline = document.getElementById('ruleWhiteOutline').checked;
-      const ruleDarkMode = document.getElementById('ruleDarkMode').checked;
-      const ruleTabNoText = document.getElementById('ruleTabNoText').checked;
-
-      const textMode = document.getElementById('textMode').value;
       const fontStyle = document.getElementById('fontStyle').value;
-      const textBackdrop = document.getElementById('textBackdrop').value;
-      const textPosition = document.getElementById('textPosition').value;
+      const composition = document.getElementById('composition').value;
+      const colorPalette = document.getElementById('colorPalette').value;
 
       const wordsCat1 = document.getElementById('wordsCat1').value.trim();
       const wordsCat2 = document.getElementById('wordsCat2').value.trim();
       const wordsCat3 = document.getElementById('wordsCat3').value.trim();
-
       const workflowMode = getRadioValue('workflowMode');
-      const ruleContactSheet = document.getElementById('ruleContactSheet').checked;
-      const ruleSpelling = document.getElementById('ruleSpelling').checked;
-      const ruleGuideline = document.getElementById('ruleGuideline').checked;
-      const ruleMetadata = document.getElementById('ruleMetadata').checked;
 
-      // Toggle Cat 3 visibility
-      const cat3Wrapper = document.getElementById('cat3Wrapper');
-      if (textMode === 'mixed' || textMode === 'no_text') {
-        cat3Wrapper.classList.remove('hidden');
-      } else {
-        cat3Wrapper.classList.add('hidden');
-      }
+      // Update word badge
+      const wordSum = countTotalWords();
+      document.getElementById('wordCountBadge').textContent = `ระบุไว้ ${wordSum} รายการ (เป้า ${count} รูป)`;
 
-      // Build Section 1 Character Block
-      let characterSection = '';
-      if (hasCharacter) {
-        characterSection = `2. ธีมและตัวละครหลัก: ${charDesc}
-   - ลักษณะเด่นและสีหน้า: ${charTraits}
-   - การแต่งกายและพร็อพ: ${charOutfit}${varyOutfits ? ' (สลับสีชุด สไตล์การแต่งตัว และพร็อพไม่ซ้ำกันในแต่ละรูป)' : ''}`;
-      } else {
-        characterSection = `2. ธีมและตัวละครหลัก: ไม่มีตัวละคร (เน้นศิลปะตัวอักษร Typography ล้วน 100% ตกแต่งด้วยสัญลักษณ์อารมณ์เล็กๆ น่ารัก เช่น ดาว หัวใจ ประกายวิ้งๆ)`;
-      }
+      // Gender & Culture Labels
+      const genderLabel = gender === 'female' ? 'ผู้หญิง (Female — ใช้คำลงท้ายสุภาพหญิง ค่ะ/นะคะ)'
+                        : gender === 'male' ? 'ผู้ชาย (Male — ใช้คำลงท้ายสุภาพชาย ครับ/นะครับ)'
+                        : 'ไม่ระบุเพศ / มาสคอต / เน้นคำโตล้วน (Gender Neutral)';
 
-      // Build Section 1 Typography & Words Block
-      let typographySection = '';
-      if (textMode === 'no_text') {
-        typographySection = `4. การจัดสัดส่วนและสไตล์ข้อความ (มาตรฐาน Master):
-   - **องค์ประกอบเต็มเฟรม:** ${composition}
-   - **รูปแบบข้อความ:** ไม่มีข้อความตัวหนังสือเลย (No Text / Reaction Only 100%) เน้นการสื่อสารผ่านสีหน้า ท่าทางที่ชัดเจน และสัญลักษณ์อารมณ์เล็กๆ เท่าที่จำเป็น (เช่น หัวใจ ดาว วิ้งๆ หยดน้ำ เครื่องหมาย ?)
-   - **รายการท่าทางและอารมณ์ (ครบ ${count} แบบไม่ซ้ำกัน):**
-     ${wordsCat3 || 'แสดงสีหน้าและท่าทางหลากหลายครบทุกอารมณ์ในชีวิตประจำวัน ทั้งดีใจ เขิน งอน ตกใจ ขอบคุณ ปลอบใจ ง่วง หิว สู้ๆ'}`;
-      } else {
-        const customNote = textMode === 'custom_blank'
-          ? `\n   - **กฎสติ๊กเกอร์เติมคำ (Custom Stickers):** เว้นพื้นที่ป้ายว่างที่ชัดเจนและสวยงามในตำแหน่งข้อความ เพื่อให้ผู้ซื้อพิมพ์ชื่อหรือคำสั้นๆ ของตนเองลงไปได้โดยไม่ทับตัวละคร`
-          : '';
-        const cat3Part = (textMode === 'mixed' && wordsCat3)
-          ? `\n   - **หมวดที่ 3 รูปท่าทางเพียวๆ ไม่มีข้อความ (~2-4 รูป):**\n     ${wordsCat3}`
-          : '';
+      const cultureLabel = culture === 'muslim'
+        ? 'มุสลิม (Muslim — แต่งกายสุภาพมิดชิดตามหลักศาสนา ใช้คำทักทาย/อวยพรในชีวิตประจำวัน และห้ามมีภาพมัสยิด คัมภีร์ หรือสัญลักษณ์ศาสนาที่ละเอียดอ่อนตาม Guideline 3.12)'
+        : 'ทั่วไป (General — สไตล์สากลเข้าถึงง่าย สุภาพ สร้างสรรค์)';
 
-        typographySection = `4. การจัดสัดส่วนและสไตล์ข้อความ (มาตรฐาน Master):
-   - **องค์ประกอบเต็มเฟรม:** ${composition}
-   - **สไตล์ฟอนต์:** ${fontStyle} ${textBackdrop}${customNote}
-   - **ขนาดและตำแหน่งข้อความ:** วางข้อความไว้${textPosition} อ่านชัดบนจอมือถือ และใส่สัญลักษณ์อารมณ์เล็กๆ เท่าที่จำเป็น (เช่น หัวใจ ดาว วิ้งๆ หยดน้ำ)
-   - **รายการข้อความและท่าทาง (ครบ ${count} แบบไม่ซ้ำกัน — หากรายการด้านล่างยังไม่ครบ ${count} คำ ให้คิดคำเพิ่มในแนวเดียวกันจนครบ ${count} รูปพอดี):**
-     - **หมวดที่ 1 คำเฉพาะธีม/คำทักทาย:** ${wordsCat1 || '-'}
-     - **หมวดที่ 2 คำใช้ได้ทุกวัน อ้อนๆ กวนเบาๆ:** ${wordsCat2 || '-'}${cat3Part}`;
-      }
+      const muslimGuidelineExtra = culture === 'muslim'
+        ? `\n   - **กฎเฉพาะโหมดมุสลิม (Strict Muslim Compliance):** ตัวละครต้องแต่งกายสุภาพมิดชิดตลอดทั้งชุด (หากเป็นผู้หญิงต้องสวมฮิญาบปกปิดเส้นผมและลำคอเรียบร้อยทุกภาพ หากเป็นผู้ชายสวมชุดสุภาพ/หมวกกะปิเยาะห์) ใช้เฉพาะคำทักทายและคำอวยพรที่นิยมใช้ในชีวิตประจำวัน และ **ห้ามวาดภาพมัสยิด สัญลักษณ์ทางศาสนา หรือข้อความคัมภีร์ที่สุ่มเสี่ยงต่อการโดนปฏิเสธในหมวดศาสนา (Guideline 3.12)**`
+        : '';
 
-      // Build Section 2 Workflow
-      const workflowSection = workflowMode === 'preview'
+      // Optional Metadata pre-filled by AI
+      const mTitleEn = document.getElementById('metaTitleEn').value.trim();
+      const mTitleTh = document.getElementById('metaTitleTh').value.trim();
+      const mDescEn = document.getElementById('metaDescEn').value.trim();
+      const mDescTh = document.getElementById('metaDescTh').value.trim();
+
+      const prefilledMetaNote = (mTitleEn || mTitleTh || mDescEn || mDescTh)
+        ? `\n   *(ใช้ข้อมูลตั้งต้นนี้หรือปรับให้กระชับยิ่งขึ้นตามกฎตัวอักษร: Title EN: "${mTitleEn}" | Title TH: "${mTitleTh}" | Desc EN: "${mDescEn}" | Desc TH: "${mDescTh}")*`
+        : '';
+
+      const isBig = stickerType.includes('บิ๊ก');
+      const mainSizeText = isBig
+        ? `\`01.png\` ถึง \`${padCount}.png\`: กว้าง 396 x สูง 660 px (ครอปชิดตัวละครและข้อความ เหลือขอบโปร่งใสรอบด้าน ~8 px)`
+        : `\`01.png\` ถึง \`${padCount}.png\`: กว้าง 370 x สูง 320 px (ครอปชิดตัวละครและข้อความ เหลือขอบโปร่งใสรอบด้าน ~8 px)`;
+
+      const workflowText = workflowMode === 'preview'
         ? `- **ขั้นตอนที่ 1 (สร้างตัวอย่าง 3 แบบให้เลือกก่อน):**
-  ให้สร้างภาพตัวอย่าง (Preview) ออกมาให้ฉันเลือกก่อน **3 แบบ** จากรายการด้านบน เพื่อตรวจสัดส่วนหน้าตา ลักษณะดวงตา ชุด และการจัดวางฟอนต์ **ห้ามสร้างรวดเดียว ${totalFiles} รูปจนกว่าฉันจะยืนยันเลือกแบบ** (ยกเว้นกรณีที่ฉันสั่งว่า "ข้ามขั้นตอนตัวอย่าง ให้สร้างครบ ${totalFiles} รูปทันที")
+  ให้สร้างภาพตัวอย่าง (Preview) ออกมาให้ฉันเลือกก่อน **3 แบบ** จากรายการคำด้านบน เพื่อตรวจสัดส่วนหน้าตา ลักษณะดวงตา การแต่งกาย และฟอนต์ด้านข้าง **ห้ามสร้างรวดเดียว ${totalFiles} รูปจนกว่าฉันจะยืนยันเลือกแบบ** (ยกเว้นกรณีที่ฉันสั่งว่า "ข้ามขั้นตอนตัวอย่าง ให้สร้างครบ ${totalFiles} รูปทันที")
 - **ขั้นตอนที่ 2 (เมื่อฉันยืนยันแบบแล้ว):**
   1. ผลิตภาพสติ๊กเกอร์ครบทั้ง ${count} รูป + \`main.png\` + \`tab.png\` ในสไตล์เดียวกับแบบที่เลือก
-  2. นำภาพทั้งหมดมาประมวลผลลบพื้นหลังและเงาส่วนเกินให้เป็นพื้นหลังโปร่งใส (RGBA Transparent 100%)${ruleWhiteOutline ? ' โดยรักษาขอบสติ๊กเกอร์สีขาว (White Sticker Outline) รอบตัวละครและตัวอักษรให้คมชัด ไม่มีขอบเทาหรือลายน้ำหลงเหลือ' : ''}
-  3.${ruleContactSheet ? ' ตรวจเช็กภาพรวมทั้ง ' + totalFiles + ' รูปผ่าน Contact Sheet เพื่อยืนยันว่าไม่มีภาพขาด สะกดคำไม่เพี้ยน และจัดวางสมดุล\n  4.' : ''} บีบอัดไฟล์ทั้ง ${totalFiles} รูปไว้ที่ระดับ Root ของไฟล์ \`.zip\` เดียว (ห้ามซ้อนโฟลเดอร์ด้านใน) พร้อมอัปโหลดขึ้น LINE Creators Market ทันที`
-        : `- **โหมดการทำงานอัตโนมัติ (ข้ามขั้นตอนตัวอย่าง สร้างครบชุดทันที):**
-  1. ให้ผลิตภาพสติ๊กเกอร์ครบทั้ง ${count} รูป (\`01.png\` - \`${padCount}.png\`) + \`main.png\` + \`tab.png\` ในสไตล์เดียวกันทั้งหมดทันทีโดยไม่ต้องรอถามก่อน
-  2. นำภาพทั้งหมดมาประมวลผลลบพื้นหลังและเงาส่วนเกินให้เป็นพื้นหลังโปร่งใส (RGBA Transparent 100%)${ruleWhiteOutline ? ' โดยรักษาขอบสติ๊กเกอร์สีขาว (White Sticker Outline) รอบตัวละครและตัวอักษรให้คมชัด ไม่มีขอบเทาหรือลายน้ำหลงเหลือ' : ''}
-  3.${ruleContactSheet ? ' สร้างภาพ Contact Sheet รวมทั้ง ' + totalFiles + ' รูปเพื่อตรวจเช็กความสมบูรณ์ สะกดคำไม่เพี้ยน และจัดวางสมดุล\n  4.' : ''} บีบอัดไฟล์ทั้ง ${totalFiles} รูปไว้ที่ระดับ Root ของไฟล์ \`.zip\` เดียว (ห้ามซ้อนโฟลเดอร์ด้านใน) พร้อมส่งมอบทันที`;
-
-      // Build Section 3 Specs
-      const isBigSticker = stickerType.includes('บิ๊ก');
-      const mainSizeSpec = isBigSticker
-        ? `\`01.png\` ถึง \`${padCount}.png\`: กว้าง 396 x สูง 660 px (สูงสุดไม่เกิน 396x660 px ครอปชิดตัวละครและข้อความ เหลือขอบโปร่งใสรอบด้าน ~8 px)`
-        : `\`01.png\` ถึง \`${padCount}.png\`: กว้าง 370 x สูง 320 px (ครอปชิดตัวละครและข้อความ เหลือขอบโปร่งใสรอบด้าน ~8 px)`;
+  2. นำภาพทั้งหมดมาประมวลผลลบพื้นหลังและเงาส่วนเกินให้เป็นพื้นหลังโปร่งใส (RGBA Transparent 100%) โดยรักษาขอบสติ๊กเกอร์สีขาว (White Sticker Outline) รอบตัวละครและตัวอักษรให้คมชัด ไม่มีขอบเทาหรือลายน้ำหลงเหลือ
+  3. ตรวจเช็กภาพรวมทั้ง ${totalFiles} รูปผ่าน Contact Sheet เพื่อยืนยันว่าไม่มีภาพขาด สะกดคำไม่เพี้ยน และจัดวางสมดุล
+  4. บีบอัดไฟล์ทั้ง ${totalFiles} รูปไว้ที่ระดับ Root ของไฟล์ \`.zip\` เดียว (ห้ามซ้อนโฟลเดอร์ด้านใน) พร้อมอัปโหลดขึ้น LINE Creators Market ทันที`
+        : `- **โหมดการทำงานอัตโนมัติ (ข้ามขั้นตอนตัวอย่าง สร้างครบ ${totalFiles} รูปทันที):**
+  1. ผลิตภาพสติ๊กเกอร์ครบทั้ง ${count} รูป (\`01.png\` - \`${padCount}.png\`) + \`main.png\` + \`tab.png\` ในสไตล์เดียวกันทั้งหมดทันทีโดยไม่ต้องรอถามก่อน
+  2. นำภาพทั้งหมดมาประมวลผลลบพื้นหลังและเงาส่วนเกินให้เป็นพื้นหลังโปร่งใส (RGBA Transparent 100%) โดยรักษาขอบสติ๊กเกอร์สีขาว (White Sticker Outline) รอบตัวละครและตัวอักษรให้คมชัด ไม่มีขอบเทาหรือลายน้ำหลงเหลือ
+  3. สร้างภาพ Contact Sheet รวมทั้ง ${totalFiles} รูปเพื่อตรวจเช็กความสมบูรณ์ สะกดคำไม่เพี้ยน และจัดวางสมดุล
+  4. บีบอัดไฟล์ทั้ง ${totalFiles} รูปไว้ที่ระดับ Root ของไฟล์ \`.zip\` เดียว (ห้ามซ้อนโฟลเดอร์ด้านใน) พร้อมส่งมอบทันที`;
 
       const promptText = `คุณคือผู้เชี่ยวชาญด้านการออกแบบสติ๊กเกอร์ LINE และผู้เชี่ยวชาญกฎเกณฑ์ของ LINE Creators Market ช่วยสร้างชุดสติ๊กเกอร์ LINE ตามรายละเอียดและมาตรฐานกลางด้านล่างนี้ โดยปฏิบัติตามขั้นตอนและกฎบังคับอย่างเคร่งครัด
 
 =========================================
 📌 ส่วนที่ 1: โจทย์และสเปกของชุดนี้
 =========================================
-1. ประเภท จำนวนไฟล์ และภาษาเป้าหมาย:
-   - ประเภท: ${stickerType}
+1. ประเภท จำนวนไฟล์ เพศ และโหมดวัฒนธรรม:
+   - ประเภทสติ๊กเกอร์: ${stickerType}
    - จำนวนไฟล์: ${totalFiles} ไฟล์ (\`01.png\` - \`${padCount}.png\` + \`main.png\` + \`tab.png\`)
+   - เพศตัวละคร: ${genderLabel}
+   - โหมดวัฒนธรรม: ${cultureLabel}
    - ตลาดเป้าหมาย & ภาษา: ${marketLang}
-   - ระดับความสุภาพ/โทนภาษา: ${politenessTone}
-${characterSection}
+   - โทนภาษาและคำลงท้าย: ${politenessTone}
+2. ธีมและตัวละครหลัก: ${charDesc}
+   - ลักษณะเด่นและสีหน้า: ${charTraits}
+   - การแต่งกายและพร็อพ: ${charOutfit}
 3. สไตล์ภาพและลายเส้น (มาตรฐาน Master):
    - สไตล์: ${artStyle}
-   - โทนสีหลัก: ${colorPalette}${ruleDarkMode ? ' ขับผิวและตัวละครให้เด่นชัดทั้งบนแชทพื้นหลังสว่าง (Light Mode) และ Dark Mode' : ''}
-${typographySection}
+   - โทนสีหลัก: ${colorPalette}
+4. การจัดสัดส่วนและสไตล์ข้อความ (มาตรฐาน Master):
+   - **องค์ประกอบเต็มเฟรม:** ${composition}
+   - **สไตล์ฟอนต์:** ${fontStyle}
+   - **ขนาดและตำแหน่งข้อความ:** ขนาดตัวอักษรใหญ่กำลังพอดี อ่านชัดบนจอมือถือ และใส่สัญลักษณ์อารมณ์เล็กๆ เท่าที่จำเป็น (เช่น หัวใจ ดาว วิ้งๆ หยดน้ำ)
+5. รายการข้อความและท่าทาง (ครบ ${count} แบบไม่ซ้ำกัน — หากรายการด้านล่างยังไม่ครบ ${count} คำ ให้คิดคำเพิ่มในแนวเดียวกันจนครบ ${count} รูปพอดี):
+   - **หมวดที่ 1 คำเฉพาะธีม/คำทักทาย (~10-12 รูป):**
+     ${wordsCat1}
+   - **หมวดที่ 2 คำใช้ได้ทุกวัน อ้อนๆ กวนเบาๆ (~24-26 รูป):**
+     ${wordsCat2}
+   - **หมวดที่ 3 รูปท่าทางเพียวๆ ไม่มีข้อความ (~2-4 รูป):**
+     ${wordsCat3 || 'ท่าทางน่ารักสื่ออารมณ์ชัดเจน 2-4 รูป'}
 
 =========================================
 ⚙️ ส่วนที่ 2: ขั้นตอนการทำงาน (Workflow บังคับ)
 =========================================
-${workflowSection}
+${workflowText}
 
 =========================================
 🛡️ ส่วนที่ 3: กฎเหล็กและสเปกไฟล์ LINE Creators Market (ต้องผ่าน 100%)
 =========================================
 1. **ขนาดภาพ (Pixels) เป๊ะห้ามเพี้ยน และจัดเฟรมเต็มตา:**
-   - ${mainSizeSpec}
+   - ${mainSizeText}
    - \`main.png\`: กว้าง 240 x สูง 240 px (โคลสอัพหน้าและช่วงอกชัดเจน พร้อมข้อความสั้นๆ ชวนกดดู, เหลือขอบ ~6 px)
-   - \`tab.png\`: กว้าง 96 x สูง 74 px (${ruleTabNoText ? 'เน้นใบหน้าตัวละครยิ้มชัดแม้ขนาดเล็ก **ห้ามมีตัวหนังสือ**' : 'เน้นหน้าตัวละครหรือสัญลักษณ์ชัดๆ'}, เหลือขอบ ~4 px)
+   - \`tab.png\`: กว้าง 96 x สูง 74 px (เน้นใบหน้าตัวละครยิ้มชัดแม้ขนาดเล็ก **ห้ามมีตัวหนังสือ**, เหลือขอบ ~4 px)
 2. **ขนาดไฟล์:** ทุกไฟล์ต้องเป็น \`.png\` พื้นหลังโปร่งใส (RGBA) และ **แต่ละไฟล์ไม่เกิน 1 MB**
-3. **ขอบภาพและการอ่าน:** ${ruleWhiteOutline ? 'มีขอบสติ๊กเกอร์สีขาวรอบตัวละครและตัวอักษรเพื่อให้อ่านง่ายทั้งบน Light Mode และ Dark Mode และ' : ''}ห้ามตัวละครบังตัวอักษร
+3. **ขอบภาพและการอ่าน:** มีขอบสติ๊กเกอร์สีขาวรอบตัวละครและตัวอักษรเพื่อให้อ่านง่ายทั้งบน Light Mode และ Dark Mode และห้ามตัวละครบังตัวอักษร
 4. **กฎการตรวจสอบของ LINE (ลดโอกาสโดน Reject เหลือ 0%):**
-   - **ตัวสะกดภาษาไทยและคำทับศัพท์:** ${ruleSpelling ? 'ถูกต้อง 100% วรรณยุกต์ สระ ตัวการันต์ ไม่ซ้อน ไม่ขาด ไม่เพี้ยน' : 'ตรวจสอบคำสะกดให้ถูกต้องชัดเจน'}
-   - **เนื้อหาต้องห้าม (Guideline 3.12):** ${ruleGuideline ? 'สุภาพ สร้างสรรค์ ไม่มีคำหยาบคาย โลโก้แบรนด์ดัง ความรุนแรง เรื่องทางเพศ หรือการล้อเลียนศาสนาและการเมือง' : 'ปฏิบัติตามนโยบายเนื้อหาของ LINE Creators Market'}
+   - **ตัวสะกดภาษาไทยและคำทับศัพท์:** ถูกต้อง 100% วรรณยุกต์ สระ ตัวการันต์ ไม่ซ้อน ไม่ขาด ไม่เพี้ยน
+   - **เนื้อหาต้องห้าม (Guideline 3.12):** สุภาพ สร้างสรรค์ ไม่มีคำหยาบคาย โลโก้แบรนด์ดัง ความรุนแรง เรื่องทางเพศ หรือการล้อเลียนศาสนาและการเมือง${muslimGuidelineExtra}
 
 =========================================
 📝 ส่วนที่ 4: ข้อมูลประกอบการลงขาย (ส่งมาพร้อมไฟล์ .zip)
 =========================================
-เมื่อสร้างรูปเสร็จแล้ว ให้สรุปข้อมูลต่อไปนี้ใส่ใน **Code Block แยกแต่ละหัวข้อ** เพื่อให้ง่ายต่อการก๊อปปี้ไปกรอกใน LINE Creators Market:
+เมื่อสร้างรูปเสร็จแล้ว ให้สรุปข้อมูลต่อไปนี้ใส่ใน **Code Block แยกแต่ละหัวข้อ** เพื่อให้ง่ายต่อการก๊อปปี้ไปกรอกใน LINE Creators Market:${prefilledMetaNote}
 1. **Title (EN):** ไม่เกิน 40 ตัวอักษร (ห้ามใส่ชื่อครีเอเตอร์หรือคำโฆษณาเกินจริง)
 2. **Title (TH):** ไม่เกิน 40 ตัวอักษร
 3. **Description (EN):** **ห้ามเกิน 160 ตัวอักษร** (นับรวมช่องว่าง ห้ามใส่ชื่อครีเอเตอร์/ลิงก์/อีโมจิ)
 4. **Description (TH):** **ห้ามเกิน 160 ตัวอักษร** (นับรวมช่องว่าง ห้ามใส่ชื่อครีเอเตอร์/ลิงก์/อีโมจิ)
-5. **การตั้งค่าหมวดหมู่ (Category Settings):** แนะนำ Style Category, Character Category, แคมเปญที่เหมาะสม (ถ้ามี)${ruleMetadata ? ' และระบุให้ติ๊ก **AI-generated** ตามข้อกำหนดของระบบ' : ''}
+5. **การตั้งค่าหมวดหมู่ (Category Settings):** แนะนำ Style Category, Character Category, แคมเปญที่เหมาะสม (ถ้ามี) และระบุให้ติ๊ก **AI-generated**
 6. **ตารางสรุปรายการทั้ง ${totalFiles} ไฟล์:** ระบุชื่อไฟล์ ขนาด ข้อความบนสติ๊กเกอร์ (หรือ "ไม่มีข้อความ") และท่าทาง/ชุด`;
 
-      const outputEl = document.getElementById('promptOutput');
-      outputEl.value = promptText;
+      const outEl = document.getElementById('promptOutput');
+      outEl.value = promptText;
       document.getElementById('charCountBadge').textContent = `${promptText.length.toLocaleString()} ตัวอักษร`;
     }
 
+    // Copy Master Prompt
     function copyPrompt() {
-      const outputEl = document.getElementById('promptOutput');
-      outputEl.select();
-      outputEl.setSelectionRange(0, 999999);
+      const outEl = document.getElementById('promptOutput');
+      outEl.select();
+      outEl.setSelectionRange(0, 999999);
       try {
         document.execCommand('copy');
         showToast('คัดลอก Master Prompt เรียบร้อย! นำไปวางสั่งงาน AI ได้เลย');
@@ -1724,6 +1004,231 @@ ${workflowSection}
         showToast('กรุณากด Ctrl+C / Cmd+C เพื่อคัดลอกข้อความ');
       }
       window.getSelection().removeAllRanges();
+    }
+
+    // Copy helper prompt for users without API Key
+    function copyHelperPromptForExternalAI() {
+      const topic = document.getElementById('aiTopicInput').value.trim() || 'สติ๊กเกอร์ใช้ตอบแชทประจำวัน';
+      const gender = getRadioValue('gender');
+      const culture = getRadioValue('cultureMode');
+      const count = document.getElementById('stickerCount').value;
+
+      const helperPrompt = `ช่วยคิดคำพูดสำหรับทำสติ๊กเกอร์ LINE จำนวน ${count} รูป ในธีม "${topic}"
+เงื่อนไข:
+- เพศตัวละคร: ${gender === 'female' ? 'ผู้หญิง (ลงท้าย ค่ะ/นะคะ)' : gender === 'male' ? 'ผู้ชาย (ลงท้าย ครับ/นะครับ)' : 'ไม่ระบุเพศ/กลางๆ'}
+- วัฒนธรรม: ${culture === 'muslim' ? 'มุสลิม (ใช้คำทักทาย/อวยพรสุภาพในชีวิตประจำวัน)' : 'ทั่วไป'}
+- แบ่งคำเป็น 3 หมวดคั่นด้วยเครื่องหมายจุลภาค (,):
+  1. หมวดคำเฉพาะธีม/ทักทาย (10-12 คำ)
+  2. หมวดคำใช้ได้ทุกวัน อ้อนๆ กวนเบาๆ (24-26 คำ)
+  3. หมวดท่าทางน่ารักๆ แบบไม่มีข้อความ (2-4 ท่าทาง)
+- พร้อมช่วยตั้ง Title (EN/TH ไม่เกิน 40 ตัวอักษร) และ Description (EN/TH ไม่เกิน 160 ตัวอักษร ไม่มีอิโมจิ)`;
+
+      const temp = document.createElement('textarea');
+      temp.value = helperPrompt;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('คัดลอกคำสั่งคิดคำแล้ว! เอาไปวางใน ChatGPT หรือ Gemini ได้เลย');
+    }
+
+    // AI API Settings Management
+    function toggleApiModal(show) {
+      const modal = document.getElementById('apiModal');
+      if (show) {
+        loadApiSettingsToModal();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function onProviderSelectChange() {
+      const provider = document.getElementById('apiProviderSelect').value;
+      const info = PROVIDER_DEFAULTS[provider];
+      if (info) {
+        document.getElementById('apiModelInput').value = info.model;
+        document.getElementById('modelHintText').textContent = info.hint;
+      }
+    }
+
+    function loadApiSettingsToModal() {
+      const provider = localStorage.getItem(LS_PROVIDER) || 'gemini';
+      const model = localStorage.getItem(LS_MODEL) || PROVIDER_DEFAULTS[provider].model;
+      const key = localStorage.getItem(LS_KEY) || '';
+
+      document.getElementById('apiProviderSelect').value = provider;
+      document.getElementById('apiModelInput').value = model;
+      document.getElementById('apiKeyInput').value = key;
+      document.getElementById('modelHintText').textContent = PROVIDER_DEFAULTS[provider].hint;
+    }
+
+    function saveApiSettings() {
+      const provider = document.getElementById('apiProviderSelect').value;
+      const model = document.getElementById('apiModelInput').value.trim() || PROVIDER_DEFAULTS[provider].model;
+      const key = document.getElementById('apiKeyInput').value.trim();
+
+      localStorage.setItem(LS_PROVIDER, provider);
+      localStorage.setItem(LS_MODEL, model);
+      if (key) {
+        localStorage.setItem(LS_KEY, key);
+      } else {
+        localStorage.removeItem(LS_KEY);
+      }
+
+      refreshApiStatusBadge();
+      toggleApiModal(false);
+      showToast('บันทึกการตั้งค่า AI API เรียบร้อยแล้ว');
+    }
+
+    function clearApiSettings() {
+      localStorage.removeItem(LS_PROVIDER);
+      localStorage.removeItem(LS_MODEL);
+      localStorage.removeItem(LS_KEY);
+      document.getElementById('apiKeyInput').value = '';
+      refreshApiStatusBadge();
+      showToast('ลบ API Key ออกจากเบราว์เซอร์เรียบร้อยแล้ว');
+    }
+
+    function refreshApiStatusBadge() {
+      const provider = localStorage.getItem(LS_PROVIDER) || 'gemini';
+      const model = localStorage.getItem(LS_MODEL) || PROVIDER_DEFAULTS[provider].model;
+      const key = localStorage.getItem(LS_KEY) || '';
+      const dot = document.getElementById('apiStatusDot');
+      const label = document.getElementById('activeProviderLabel');
+
+      if (key) {
+        dot.className = 'w-2 h-2 rounded-full bg-line animate-pulse';
+        const names = { gemini: 'Google Gemini', kie: 'Kie.ai', openai: 'OpenAI' };
+        label.textContent = `พร้อมใช้งาน: ${names[provider] || provider} (${model})`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        label.textContent = 'ยังไม่ได้ใส่ API Key (กดตั้งค่า API ด้านบนขวาเพื่อเปิดระบบคิดคำอัตโนมัติ)';
+      }
+    }
+
+    // Call Selected AI API to generate 40 captions + metadata
+    async function generateWordsWithAI() {
+      const key = localStorage.getItem(LS_KEY) || '';
+      if (!key) {
+        toggleApiModal(true);
+        showToast('กรุณาใส่ API Key (เช่น Gemini ฟรี หรือ Kie.ai) ก่อนใช้งานครับ');
+        return;
+      }
+
+      const provider = localStorage.getItem(LS_PROVIDER) || 'gemini';
+      const model = localStorage.getItem(LS_MODEL) || PROVIDER_DEFAULTS[provider].model;
+      const topic = document.getElementById('aiTopicInput').value.trim();
+      if (!topic) {
+        showToast('กรุณาพิมพ์โจทย์หรือไอเดียสติ๊กเกอร์ก่อนครับ');
+        return;
+      }
+
+      const gender = getRadioValue('gender');
+      const culture = getRadioValue('cultureMode');
+      const count = parseInt(document.getElementById('stickerCount').value, 10) || 40;
+      const marketLang = document.getElementById('marketLang').value;
+
+      const btn = document.getElementById('btnGenerateAI');
+      const originalBtnHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>กำลังให้ AI คิดคำ...</span>`;
+
+      const systemInstruction = `คุณคือผู้เชี่ยวชาญการคิดคำและออกแบบชุดสติ๊กเกอร์ LINE Creators Market
+จงคิดรายการข้อความและท่าทางให้ครบ ${count} รายการพอดีตามโจทย์ของผู้ใช้ และส่งกลับมาเป็น JSON เท่านั้น ห้ามมีข้อความอื่นนอก JSON
+โครงสร้าง JSON ที่ต้องการ:
+{
+  "cat1": "คำเฉพาะธีมหรือคำทักทาย ประมาณ 10-12 คำ คั่นด้วยเครื่องหมายจุลภาค (,)",
+  "cat2": "คำใช้ได้ทุกวัน อ้อนๆ กวนเบาๆ ประมาณ 24-26 คำ คั่นด้วยเครื่องหมายจุลภาค (,)",
+  "cat3": "คำอธิบายท่าทางตัวละครน่ารักๆ แบบไม่มีข้อความ 2-4 ท่าทาง คั่นด้วยเครื่องหมายจุลภาค (,)",
+  "titleEn": "ชื่อชุดภาษาอังกฤษ ไม่เกิน 40 ตัวอักษร",
+  "titleTh": "ชื่อชุดภาษาไทย ไม่เกิน 40 ตัวอักษร",
+  "descEn": "คำอธิบายภาษาอังกฤษ ไม่เกิน 160 ตัวอักษร ห้ามมีอิโมจิ",
+  "descTh": "คำอธิบายภาษาไทย ไม่เกิน 160 ตัวอักษร ห้ามมีอิโมจิ"
+}
+กฎสำคัญ:
+- ผลรวมจำนวนรายการใน cat1 + cat2 + cat3 ต้องรวมกันได้ ${count} รายการพอดี
+- ปรับคำลงท้ายให้ตรงกับเพศ: ${gender === 'female' ? 'ผู้หญิง (ค่ะ/นะคะ)' : gender === 'male' ? 'ผู้ชาย (ครับ/นะครับ)' : 'ไม่ระบุเพศ/กลางๆ'}
+- ปรับให้เข้ากับวัฒนธรรม: ${culture === 'muslim' ? 'มุสลิม (สุภาพ ใช้คำทักทาย/อวยพรในชีวิตประจำวัน ห้ามมีคำหยาบ)' : 'ทั่วไป (สุภาพ น่ารัก ใช้ได้จริง)'}
+- ภาษาเป้าหมาย: ${marketLang}`;
+
+      const userPrompt = `โจทย์สติ๊กเกอร์: ${topic} (จำนวนรวม ${count} รูป)`;
+
+      try {
+        let rawText = '';
+
+        if (provider === 'gemini') {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        } else {
+          // OpenAI & Kie.ai compatible endpoint
+          const baseUrl = provider === 'kie'
+            ? 'https://api.kie.ai/v1/chat/completions'
+            : 'https://api.openai.com/v1/chat/completions';
+
+          const res = await fetch(baseUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${key}`
+            },
+            body: JSON.stringify({
+              model: model,
+              messages: [
+                { role: 'system', content: systemInstruction },
+                { role: 'user', content: userPrompt }
+              ],
+              temperature: 0.8
+            })
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          rawText = data?.choices?.[0]?.message?.content || '';
+        }
+
+        // Clean potential markdown code fences
+        const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const parsed = JSON.parse(cleanedJson);
+
+        if (parsed.cat1) document.getElementById('wordsCat1').value = parsed.cat1;
+        if (parsed.cat2) document.getElementById('wordsCat2').value = parsed.cat2;
+        if (parsed.cat3) document.getElementById('wordsCat3').value = parsed.cat3;
+
+        if (parsed.titleEn || parsed.titleTh || parsed.descEn || parsed.descTh) {
+          document.getElementById('aiMetadataBox').classList.remove('hidden');
+          document.getElementById('metaTitleEn').value = (parsed.titleEn || '').slice(0, 40);
+          document.getElementById('metaTitleTh').value = (parsed.titleTh || '').slice(0, 40);
+          document.getElementById('metaDescEn').value = (parsed.descEn || '').slice(0, 160);
+          document.getElementById('metaDescTh').value = (parsed.descTh || '').slice(0, 160);
+        }
+
+        updatePrompt();
+        showToast('✨ AI คิดคำครบ 3 หมวดและอัปเดต Prompt ให้เรียบร้อยแล้ว!');
+      } catch (err) {
+        showToast(`เกิดข้อผิดพลาด: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalBtnHTML;
+      }
     }
 
     function showToast(msg) {
@@ -1737,22 +1242,18 @@ ${workflowSection}
       window._toastTimer = setTimeout(() => {
         toast.classList.add('translate-y-20', 'opacity-0');
         toast.classList.remove('translate-y-0', 'opacity-100');
-      }, 3000);
+      }, 3500);
     }
 
-    function toggleHostingModal(show) {
-      const modal = document.getElementById('hostingModal');
-      if (show) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      } else {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    }
-
+    // Safe Export: Clone DOM and strip any API Key value before downloading index.html
     function downloadSelfHTML() {
-      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const clonedDoc = document.documentElement.cloneNode(true);
+      const keyInput = clonedDoc.querySelector('#apiKeyInput');
+      if (keyInput) {
+        keyInput.value = '';
+        keyInput.removeAttribute('value');
+      }
+      const htmlContent = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
       const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1762,13 +1263,13 @@ ${workflowSection}
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('ดาวน์โหลดไฟล์ index.html เรียบร้อยแล้ว!');
+      showToast('ดาวน์โหลด index.html (แบบปลอดภัยไร้ API Key) เรียบร้อย!');
     }
 
-    // Initialize on load
     window.addEventListener('DOMContentLoaded', () => {
+      refreshApiStatusBadge();
       updatePrompt();
     });
   </script>
-
-</body></html>
+</body>
+</html>
